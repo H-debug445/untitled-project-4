@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <title>MATRIX MAINTENANCE</title>
+  <style>
+    :root {
+      --g0:#000; --g2:#003300; --g3:#006600; --g4:#00cc33; --g5:#00ff41; --g6:#aaffaa;
+      --cyan:#00ffff; --yellow:#ffff00; --magenta:#ff44ff; --red:#ff5555;
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    body{background:var(--g0);color:var(--g5);font-family:'Courier New',Courier,monospace;min-height:100vh;}
+    #wrap{max-width:1100px;margin:0 auto;padding:20px 14px 80px;}
+
+    h1{font-size:1.1em;letter-spacing:.35em;text-align:center;border:1px solid var(--g5);
+       padding:16px;margin-bottom:16px;text-shadow:0 0 10px var(--g5);background:rgba(0,0,0,.85);}
+    h1 small{display:block;font-size:.6em;color:var(--g3);letter-spacing:.2em;margin-top:8px;}
+
+    .panel{border:1px dashed var(--g3);padding:14px;margin-bottom:14px;background:rgba(0,10,0,.7);}
+    .panel-label{font-size:.68em;letter-spacing:.3em;color:var(--g4);margin-bottom:10px;}
+
+    .sig-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;}
+    .sig label{font-size:.62em;letter-spacing:.2em;color:var(--g3);display:block;margin-bottom:4px;}
+    input[type=text],textarea{width:100%;padding:8px 10px;background:rgba(0,18,0,.8);border:1px solid var(--g3);
+      color:var(--g5);font-family:inherit;font-size:.78em;outline:none;}
+    input[type=text]:focus,textarea:focus{border-color:var(--g5);box-shadow:0 0 8px rgba(0,255,65,.3);}
+    .sig-sum{font-size:.62em;color:var(--g4);margin-top:4px;min-height:1.2em;letter-spacing:.05em;}
+
+    button{background:transparent;border:1px solid var(--g3);color:var(--g4);font-family:inherit;
+      font-size:.68em;letter-spacing:.12em;padding:6px 10px;cursor:pointer;transition:all .12s;}
+    button:hover:not(:disabled){border-color:var(--g5);color:var(--g5);box-shadow:0 0 8px rgba(0,255,65,.3);}
+    button:disabled{opacity:.3;cursor:not-allowed;}
+    button.primary{border-color:var(--g5);color:var(--g5);}
+
+    #toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;
+      position:sticky;top:0;background:rgba(0,0,0,.95);padding:10px 0;z-index:10;border-bottom:1px solid var(--g3);}
+    #search{max-width:240px;}
+    #tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px;}
+    #tabs button.on{border-color:var(--g5);color:var(--g5);background:rgba(0,255,65,.08);}
+    #stats{font-size:.66em;color:var(--g3);letter-spacing:.15em;margin-left:auto;}
+
+    #banner{display:none;border:1px solid var(--yellow);color:var(--yellow);padding:10px 14px;
+      font-size:.7em;letter-spacing:.1em;margin-bottom:14px;align-items:center;gap:12px;flex-wrap:wrap;}
+    #banner.show{display:flex;}
+    #banner button{border-color:var(--yellow);color:var(--yellow);}
+
+    .row{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #002200;
+      margin-bottom:4px;background:rgba(0,14,0,.75);flex-wrap:wrap;}
+    .row:hover{border-color:var(--g3);}
+    .row.ghost{opacity:.5;}
+    .row.ghost .name{text-decoration:line-through;}
+    .row.drop-target{border-top:2px solid var(--cyan);}
+    .row.flash{animation:flash 1.2s;}
+    @keyframes flash{0%,60%{background:rgba(0,255,65,.18);border-color:var(--g5);}100%{background:rgba(0,14,0,.75);}}
+
+    .handle{cursor:grab;color:var(--g3);font-size:1em;user-select:none;padding:0 2px;}
+    .handle:active{cursor:grabbing;}
+    .info{flex:1;min-width:160px;}
+    .name{font-size:.8em;letter-spacing:.04em;}
+    .domain{font-size:.6em;color:var(--g3);letter-spacing:.05em;}
+    .mini{font-size:.6em;border:1px solid var(--cyan);color:var(--cyan);padding:1px 4px;vertical-align:middle;}
+    .opened-dot{color:var(--cyan);font-size:.7em;}
+
+    .tags{display:flex;gap:3px;}
+    .tag{font-size:.54em;padding:2px 4px;border:1px solid;letter-spacing:.06em;}
+    .tag-anime{border-color:var(--cyan);color:var(--cyan);}
+    .tag-movies{border-color:var(--yellow);color:var(--yellow);}
+    .tag-series{border-color:var(--magenta);color:var(--magenta);}
+
+    .st,.tests,.ops{display:flex;gap:3px;}
+    .st button{padding:4px 8px;font-size:.72em;}
+    .st .s-ok.on{border-color:var(--g5);color:var(--g5);background:rgba(0,255,65,.15);}
+    .st .s-dead.on{border-color:var(--red);color:var(--red);background:rgba(255,85,85,.12);}
+    .st .s-changed.on{border-color:var(--yellow);color:var(--yellow);background:rgba(255,255,0,.1);}
+    .tests button{color:var(--cyan);border-color:#004444;}
+    .tests button:hover:not(:disabled){border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 8px rgba(0,255,255,.3);}
+    .ops button{padding:4px 7px;}
+
+    .editor{border:1px solid var(--cyan);padding:14px;margin-bottom:6px;background:rgba(0,20,20,.6);}
+    .editor .panel-label{color:var(--cyan);}
+    .ed-grid{display:grid;gap:8px;}
+    .ed-tags{display:flex;gap:14px;font-size:.7em;letter-spacing:.1em;}
+    .ed-tags label{display:flex;gap:5px;align-items:center;cursor:pointer;}
+    #ed-url{min-height:52px;resize:vertical;}
+    #ed-prev{font-size:.6em;color:var(--g3);line-height:1.8;word-break:break-all;border:1px dashed #002200;padding:8px;}
+    #ed-prev b{color:var(--g4);}
+    .ed-btns{display:flex;gap:8px;}
+
+    #out{display:none;border:1px dashed var(--g3);padding:12px;font-size:.6em;line-height:1.6;
+      max-height:400px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin-top:12px;color:var(--g6);}
+    #out.show{display:block;}
+
+    #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);border:1px solid var(--g5);
+      background:rgba(0,0,0,.95);color:var(--g5);padding:10px 20px;font-size:.72em;letter-spacing:.1em;
+      box-shadow:0 0 16px rgba(0,255,65,.4);display:none;z-index:50;max-width:90vw;text-align:center;}
+    #toast.show{display:block;}
+
+    .empty{padding:30px;text-align:center;color:var(--g3);font-size:.75em;letter-spacing:.15em;border:1px dashed var(--g3);}
+
+    @media(max-width:640px){
+      .info{min-width:120px;}
+      #stats{margin-left:0;width:100%;}
+    }
+  </style>
+</head>
+<body>
+<div id="wrap">
+
+  <h1>◈ MATRIX MAINTENANCE CONSOLE ◈
+    <small>TEST · MARK · REORDER · EXPORT — sites.js IS REBUILT FOR YOU</small>
+  </h1>
+
+  <div id="banner">
+    <span>▸ DRAFT SESSION RESTORED — your previous maintenance run was loaded.</span>
+    <button id="btn-fresh">DISCARD &amp; RELOAD FROM sites.js</button>
+  </div>
+
+  <div class="panel">
+    <div class="panel-label">// TEST SIGNALS — paste your Watch Matrix URLs once (movie / series / anime)</div>
+    <div class="sig-grid">
+      <div class="sig">
+        <label>MOVIE SIGNAL URL</label>
+        <input type="text" id="sig-movie" placeholder="https://.../index.html?t=Inception&type=movie&tm=27205&im=tt1375666...">
+        <div class="sig-sum" id="sum-movie">— no signal —</div>
+      </div>
+      <div class="sig">
+        <label>SERIES SIGNAL URL</label>
+        <input type="text" id="sig-tv" placeholder="https://.../index.html?t=Breaking+Bad&type=tv&tm=1396&ns=1&ne=1...">
+        <div class="sig-sum" id="sum-tv">— no signal —</div>
+      </div>
+      <div class="sig">
+        <label>ANIME SIGNAL URL</label>
+        <input type="text" id="sig-anime" placeholder="https://.../index.html?t=Attack+on+Titan&type=anime&al=16498&ns=1&ne=1...">
+        <div class="sig-sum" id="sum-anime">— no signal —</div>
+      </div>
+    </div>
+    <div style="margin-top:10px;"><button id="sig-save" class="primary">LOAD SIGNALS</button></div>
+  </div>
+
+  <div id="toolbar">
+    <input type="text" id="search" placeholder="Search name or domain...">
+    <button id="btn-next">NEXT UNCHECKED ▶</button>
+    <button id="btn-add" class="primary">+ ADD SITE</button>
+    <button id="btn-export" class="primary">⬇ EXPORT sites.js</button>
+    <button id="btn-copy">COPY</button>
+    <button id="btn-preview">PREVIEW</button>
+    <button id="btn-reload">RELOAD FILE</button>
+    <span id="stats"></span>
+  </div>
+
+  <div id="tabs">
+    <button data-filter="all" class="on">ALL</button>
+    <button data-filter="anime">ANIME</button>
+    <button data-filter="movies">MOVIES</button>
+    <button data-filter="series">SERIES</button>
+    <button data-filter="ms">M+S</button>
+    <button data-filter="generalist">GENERALISTS</button>
+    <button data-filter="uncheck">UNCHECKED</button>
+    <button data-filter="dead">DEAD</button>
+  </div>
+
+  <div id="list"></div>
+  <pre id="out"></pre>
+</div>
+<div id="toast"></div>
+
+<script src="sites.js"></script>
+<script>
+/* ═══════════ SHARED LOGIC (mirrors index.html) ═══════════ */
+
+const ALIASES = {
+  t:"TITLE", r:"TITLE_ROMANJI", y:"YEAR", s:"S", e:"E", ns:"NEXT_S", ne:"NEXT_E",
+  type:"TYPE", at:"ANIME_TYPE", sid:"SIMKL_ID", im:"IMDB", tm:"TMDB", ki:"KITSU",
+  al:"ANILIST", tv:"TVDB", tvs:"TVDB_SLUG", tve:"TVDB_EP_ID", mal:"IMDB_MAL"
+};
+
+const RAW_SAFE = new Set([
+  'TITLE_SLUG','TITLE_UNDERSCORE','TITLE_PLUS','TITLE_ROMANJI_SLUG','TITLE_ROMANJI_PLUS',
+  'EP_TITLE_SLUG','EP_TITLE_UNDERSCORE','EP_TITLE_PLUS',
+  'TVDB_SLUG','SEASON_DASH','EPISODE_DASH',
+  'TYPE','TYPES','TYPE_SHOW','TYPE_SHOWS','TYPE_SERIES_MOVIE','TYPE_SERIES_MOVIES','TYPE_TV','TYPE_SERIES','ANIME_TYPE',
+  'S','SS','S01','SEASON1','E','EE','E01','EPISODE1',
+  'NEXT_S','NEXT_SS','NEXT_S01','NEXT_E','NEXT_EE','NEXT_E01',
+  'YEAR','TMDB','IMDB','ANILIST','SIMKL_ID','KITSU','TVDB','TVDB_EP_ID','IMDB_MAL'
+]);
+
+function slugify(str){return str.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\w\s-]/g,'').trim().replace(/\s+/g,'-');}
+function underscoreify(str){return slugify(str).replace(/-/g,'_');}
+function plusify(str){return encodeURIComponent(str).replace(/%20/g,'+');}
+function pad2(v){return String(v).padStart(2,'0');}
+
+function expandParams(p){
+  if(p.TITLE){p.TITLE_PLUS||=plusify(p.TITLE);p.TITLE_SLUG||=slugify(p.TITLE);p.TITLE_UNDERSCORE||=underscoreify(p.TITLE);}
+  if(p.TITLE_ROMANJI){p.TITLE_ROMANJI_PLUS||=plusify(p.TITLE_ROMANJI);p.TITLE_ROMANJI_SLUG||=slugify(p.TITLE_ROMANJI);}
+  if(p.EP_TITLE){p.EP_TITLE_PLUS||=plusify(p.EP_TITLE);p.EP_TITLE_SLUG||=slugify(p.EP_TITLE);p.EP_TITLE_UNDERSCORE||=underscoreify(p.EP_TITLE);}
+  if(p.S){p.SS||=pad2(p.S);p.S01||=pad2(p.S);p.SEASON1||=p.S;p.SEASON_DASH||=`season-${p.S}`;}
+  if(p.E){p.EE||=pad2(p.E);p.E01||=pad2(p.E);p.EPISODE1||=p.E;p.EPISODE_DASH||=`episode-${p.E}`;}
+  if(p.NEXT_S){p.NEXT_SS||=pad2(p.NEXT_S);p.NEXT_S01||=pad2(p.NEXT_S);}
+  if(p.NEXT_E){p.NEXT_EE||=pad2(p.NEXT_E);p.NEXT_E01||=pad2(p.NEXT_E);}
+  const type=(p.TYPE||'').toLowerCase();
+  if(type==='anime'){p.TYPES||='anime';p.TYPE_SHOW||='show';p.TYPE_SHOWS||='shows';p.TYPE_SERIES_MOVIE||='series';p.TYPE_SERIES_MOVIES||='series';p.TYPE_TV||='tv';p.TYPE_SERIES||='series';}
+  else if(type==='movie'){p.TYPES||='movies';p.TYPE_SHOW||='movie';p.TYPE_SHOWS||='movies';p.TYPE_SERIES_MOVIE||='movie';p.TYPE_SERIES_MOVIES||='movies';p.TYPE_TV||='movie';p.TYPE_SERIES||='movie';}
+  else if(type==='tv'){p.TYPES||='shows';p.TYPE_SHOW||='show';p.TYPE_SHOWS||='shows';p.TYPE_SERIES_MOVIE||='series';p.TYPE_SERIES_MOVIES||='series';p.TYPE_TV||='tv';p.TYPE_SERIES||='series';}
+  return p;
+}
+
+function getType(params){
+  const t=(params.TYPE||'').toLowerCase();
+  if(t==='anime')return'anime';
+  if(t==='movie')return'movie';
+  return'tv';
+}
+
+function resolveUrl(tmpl,params){
+  const type=getType(params);
+  return tmpl.replace(/\{([^}]+)\}/g,(_,rawKey)=>{
+    let key=rawKey.trim();
+    const upperKey=key.toUpperCase();
+    if(upperKey.startsWith('!TYPE')){
+      const inner=key.substring(5).trim();const map={};
+      const re=/([A-Za-z0-9_]+)\s*=\s*(["'])(.*?)\2/gi;let m;
+      while((m=re.exec(inner))!==null)map[m[1].toUpperCase()]=m[3];
+      const lk=type.toUpperCase();
+      return map[lk]!==undefined?map[lk]:type;
+    }
+    if(upperKey.startsWith('!ID')){
+      const inner=key.substring(3).trim();const map={};
+      const re=/([A-Za-z0-9_]+)\s*=\s*(["'])(.*?)\2/gi;let m;
+      while((m=re.exec(inner))!==null)map[m[1].toUpperCase()]=m[3].toUpperCase();
+      const lk=type.toUpperCase();
+      if(map[lk]!==undefined){
+        const pn=map[lk];const val=params[pn];
+        if(val!==undefined&&val!==''&&val!=='0')return RAW_SAFE.has(pn)?val:encodeURIComponent(val);
+      }
+      return'';
+    }
+    const val=params[key];
+    if(val===undefined||val===''||val==='0')return'';
+    return RAW_SAFE.has(key)?val:encodeURIComponent(val);
+  });
+}
+
+function getDomain(u){
+  if(!u)return'';
+  return u.replace(/^(https?:\/\/)?(www\.)?/i,'').split(/[\/:\?#]/)[0].toLowerCase();
+}
+
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ═══════════ STATE ═══════════ */
+
+const KEY='wm-maint-draft';
+let uidSeq=0;
+let state={entries:[],signals:{movie:'',tv:'',anime:''},filter:'all',search:'',editing:null};
+let expanded={movie:null,tv:null,anime:null};
+let originalHeader=null;
+let dragUid=null;
+
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify({entries:state.entries,signals:state.signals,header:originalHeader}));}catch(e){}
+}
+
+function loadSession(){
+  try{
+    const d=JSON.parse(localStorage.getItem(KEY));
+    if(d&&Array.isArray(d.entries)&&d.entries.length){
+      state.entries=d.entries;
+      state.signals=d.signals||state.signals;
+      originalHeader=d.header||null;
+      uidSeq=state.entries.length+1;
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
+
+/* ═══════════ sites.js PARSER (active + commented entries, file order) ═══════════ */
+
+function parseSitesBody(body){
+  /* strip banner comments (keep commented entry blocks) and full-line // comments */
+  body=body.replace(/\/\*[\s\S]*?\*\//g,m=>/^\s*\{/.test(m.slice(2,-2))?m:' ');
+  body=body.replace(/^[ \t]*\/\/[^\n]*/gm,'');
+  const out=[];
+  let depth=0,start=-1,q=null,escp=false;
+  for(let i=0;i<body.length;i++){
+    const c=body[i];
+    if(q){ if(escp)escp=false; else if(c==='\\')escp=true; else if(c===q)q=null; continue; }
+    if(c==='"'||c==="'"){q=c;continue;}
+    if(c==='{'){ if(depth===0)start=i; depth++; }
+    else if(c==='}'){
+      depth--;
+      if(depth===0&&start>=0){
+        const text=body.slice(start,i+1);
+        const before=body.slice(0,start).trimEnd();
+        const after=body.slice(i+1).trimStart();
+        const commented=before.endsWith('/*')&&(after.startsWith('*/')||after.startsWith(',*/'));
+        try{
+          const obj=new Function('return ('+text+')')();
+          if(obj&&obj.name&&obj.url&&Array.isArray(obj.tags))out.push({obj,commented});
+        }catch(e){}
+        start=-1;
+      }
+    }
+  }
+  return out;
+}
+
+async function loadFromFile(){
+  let entries=[];
+  try{
+    const res=await fetch('sites.js',{cache:'no-store'});
+    const raw=await res.text();
+    const marker='const SITES = [';
+    const idx=raw.indexOf(marker);
+    if(idx>=0){
+      originalHeader=raw.slice(0,idx+marker.length);
+      const parsed=parseSitesBody(raw.slice(idx+marker.length));
+      entries=parsed.map(p=>({
+        uid:'e'+(uidSeq++),name:p.obj.name,tags:p.obj.tags,url:p.obj.url,
+        status:p.commented?'dead':null,fromComment:p.commented,isNew:false,edited:false,opened:false
+      }));
+      /* sanity check against the script-loaded array */
+      const activeCount=entries.filter(e=>!e.fromComment).length;
+      if(typeof SITES!=='undefined'&&activeCount!==SITES.length){
+        const commented=entries.filter(e=>e.fromComment);
+        entries=SITES.map(s=>({uid:'e'+(uidSeq++),name:s.name,tags:s.tags,url:s.url,status:null,fromComment:false,isNew:false,edited:false,opened:false})).concat(commented);
+      }
+    }
+  }catch(e){}
+  if(!entries.length&&typeof SITES!=='undefined'){
+    entries=SITES.map(s=>({uid:'e'+(uidSeq++),name:s.name,tags:s.tags,url:s.url,status:null,fromComment:false,isNew:false,edited:false,opened:false}));
+    toast('⚠ Loaded active sites only — open via your host (http) to include commented entries');
+  }
+  if(!entries.length){
+    document.getElementById('list').innerHTML='<div class="empty">// sites.js NOT REACHABLE — place maint.html next to sites.js and open it from your host</div>';
+    return;
+  }
+  state.entries=entries;
+  state.editing=null;
+  save();
+}
+
+/* ═══════════ SIGNALS ═══════════ */
+
+function parseSignal(v){
+  if(!v||!v.trim())return null;
+  const qs=v.includes('?')?v.slice(v.indexOf('?')+1):v;
+  const p={};
+  new URLSearchParams(qs).forEach((val,key)=>{p[ALIASES[key]||key]=val;});
+  return expandParams(p);
+}
+
+function expandSignals(){
+  expanded.movie=parseSignal(state.signals.movie);
+  expanded.tv=parseSignal(state.signals.tv);
+  expanded.anime=parseSignal(state.signals.anime);
+}
+
+/* ═══════════ SECTIONS / FILTERING ═══════════ */
+
+function sectionOf(s){
+  const t=s.tags;
+  if(t.includes('anime')&&t.includes('movies')&&t.includes('series'))return'generalist';
+  if(t.includes('anime'))return'anime';
+  if(t.includes('movies')&&t.includes('series'))return'ms';
+  if(t.includes('movies'))return'movies';
+  return'series';
+}
+
+function visible(){
+  const q=state.search.toLowerCase();
+  return state.entries.filter(e=>{
+    if(state.filter==='uncheck'&&e.status!==null)return false;
+    if(state.filter==='dead'&&e.status!=='dead')return false;
+    if(['anime','movies','series','ms','generalist'].includes(state.filter)&&sectionOf(e)!==state.filter)return false;
+    if(q&&!(e.name.toLowerCase().includes(q)||e.url.toLowerCase().includes(q)))return false;
+    return true;
+  });
+}
+
+/* ═══════════ RENDER ═══════════ */
+
+function tagsHtml(tags){return tags.map(t=>`<span class="tag tag-${esc(t)}">${esc(t)}</span>`).join('');}
+
+function editorHtml(entry){
+  const e=entry||{name:'',tags:[],url:''};
+  return `
+  <div class="editor" id="editor">
+    <div class="panel-label">// ${entry?'EDIT SITE':'ADD NEW SITE'} — drag the row afterwards to set its rank</div>
+    <div class="ed-grid">
+      <input type="text" id="ed-name" placeholder="Display name" value="${esc(e.name)}">
+      <div class="ed-tags">
+        <label><input type="checkbox" id="ed-anime" ${e.tags.includes('anime')?'checked':''}> anime</label>
+        <label><input type="checkbox" id="ed-movies" ${e.tags.includes('movies')?'checked':''}> movies</label>
+        <label><input type="checkbox" id="ed-series" ${e.tags.includes('series')?'checked':''}> series</label>
+      </div>
+      <textarea id="ed-url" placeholder="https://example.com/watch/{TYPE_TV}/{TMDB}/{NEXT_S}/{NEXT_E}">${esc(e.url)}</textarea>
+      <div id="ed-prev"></div>
+      <div class="ed-btns">
+        <button data-act="save" class="primary">SAVE</button>
+        <button data-act="cancel">CANCEL</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function rowHtml(e){
+  const ghost=e.status==='dead';
+  const st=s=>e.status===s?'on':'';
+  return `
+  <div class="row ${ghost?'ghost':''}" id="row-${e.uid}" data-uid="${e.uid}">
+    <span class="handle" draggable="true" title="Drag to reorder">≡</span>
+    <div class="info">
+      <div class="name">${esc(e.name)}
+        ${e.isNew?'<span class="mini">NEW</span>':''}${e.edited?'<span class="mini">EDITED</span>':''}
+        ${e.opened&&!e.status?'<span class="opened-dot" title="opened but not marked yet">●</span>':''}
+      </div>
+      <div class="domain">${esc(getDomain(e.url))}</div>
+    </div>
+    <span class="tags">${tagsHtml(e.tags)}</span>
+    <div class="st">
+      <button data-act="ok" class="s-ok ${st('ok')}" title="Alive — works">✓</button>
+      <button data-act="dead" class="s-dead ${st('dead')}" title="Dead — will be commented out on export">✗</button>
+      <button data-act="changed" class="s-changed ${st('changed')}" title="Changed — needs a URL edit">~</button>
+    </div>
+    <div class="tests">
+      <button data-act="test-movie" ${expanded.movie?'':'disabled'} title="Open movie test link">M</button>
+      <button data-act="test-tv" ${expanded.tv?'':'disabled'} title="Open series test link">T</button>
+      <button data-act="test-anime" ${expanded.anime?'':'disabled'} title="Open anime test link">A</button>
+    </div>
+    <div class="ops">
+      <button data-act="edit" title="Edit name / tags / URL">EDIT</button>
+      <button data-act="up" title="Move up">▲</button>
+      <button data-act="down" title="Move down">▼</button>
+      <button data-act="del" title="Delete permanently (✗ keeps it commented instead)">🗑</button>
+    </div>
+  </div>`;
+}
+
+function render(){
+  /* signal summaries */
+  ['movie','tv','anime'].forEach(k=>{
+    const el=document.getElementById('sum-'+k);
+    el.textContent=expanded[k]?`▸ ${expanded[k].TYPE||'?'} · ${expanded[k].TITLE||'(no title)'}`:'— no signal —';
+  });
+
+  /* stats */
+  const total=state.entries.length;
+  const dead=state.entries.filter(e=>e.status==='dead').length;
+  const unchecked=state.entries.filter(e=>!e.status).length;
+  const nw=state.entries.filter(e=>e.isNew).length;
+  document.getElementById('stats').textContent=
+    `CHECKED ${total-unchecked}/${total} · ACTIVE ${total-dead} · DEAD ${dead} · NEW ${nw}`;
+
+  /* list */
+  const list=document.getElementById('list');
+  let html='';
+  if(state.editing==='NEW')html+=editorHtml(null);
+  const vis=visible();
+  if(!vis.length&&state.editing!=='NEW')html+='<div class="empty">// NO ENTRIES MATCH</div>';
+  for(const e of vis){
+    html+=(state.editing===e.uid)?editorHtml(e):rowHtml(e);
+  }
+  list.innerHTML=html;
+  if(state.editing)updatePreview();
+}
+
+function updatePreview(){
+  const prev=document.getElementById('ed-prev');
+  const urlEl=document.getElementById('ed-url');
+  if(!prev||!urlEl)return;
+  const tmpl=urlEl.value.trim();
+  if(!tmpl){prev.innerHTML='resolved URL preview appears here once you type a template';return;}
+  const lines=[];
+  [['MOVIE',expanded.movie],['SERIES',expanded.tv],['ANIME',expanded.anime]].forEach(([lbl,sig])=>{
+    if(sig){
+      let u=resolveUrl(tmpl,sig);
+      if(u.length>140)u=u.slice(0,140)+'…';
+      lines.push(`<b>${lbl}:</b> ${esc(u)}`);
+    }else lines.push(`<b>${lbl}:</b> (load signal to preview)`);
+  });
+  prev.innerHTML=lines.join('<br>');
+}
+
+/* ═══════════ ACTIONS ═══════════ */
+
+function findEntry(uid){return state.entries.find(e=>e.uid===uid);}
+
+function flashRow(uid){
+  const el=document.getElementById('row-'+uid);
+  if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');}
+}
+
+function setStatus(uid,newStatus){
+  const e=findEntry(uid);if(!e)return;
+  const vis=visible();
+  const i=vis.findIndex(x=>x.uid===uid);
+  const next=vis.slice(i+1).find(x=>!x.status);
+  e.status=(e.status===newStatus)?(e.fromComment?'dead':null):newStatus;
+  save();render();
+  if(e.status&&next)flashRow(next.uid);
+}
+
+function move(uid,dir){
+  const vis=visible();
+  const i=vis.findIndex(x=>x.uid===uid);
+  const j=i+dir;
+  if(j<0||j>=vis.length)return;
+  const target=vis[j];
+  const arr=state.entries;
+  const from=arr.findIndex(x=>x.uid===uid);
+  const [item]=arr.splice(from,1);
+  const to=arr.findIndex(x=>x.uid===target.uid);
+  arr.splice(dir<0?to:to+1,0,item);
+  save();render();
+  document.getElementById('row-'+uid)?.scrollIntoView({block:'nearest'});
+}
+
+function saveEditor(){
+  const name=document.getElementById('ed-name').value.trim();
+  const url=document.getElementById('ed-url').value.trim();
+  const tags=[];
+  if(document.getElementById('ed-anime').checked)tags.push('anime');
+  if(document.getElementById('ed-movies').checked)tags.push('movies');
+  if(document.getElementById('ed-series').checked)tags.push('series');
+  if(!name||!url){toast('⚠ name and URL are required');return;}
+  if(!tags.length){toast('⚠ pick at least one tag');return;}
+  let uid;
+  if(state.editing==='NEW'){
+    uid='e'+(uidSeq++);
+    state.entries.push({uid,name,tags,url,status:null,fromComment:false,isNew:true,edited:false,opened:false});
+  }else{
+    const e=findEntry(state.editing);if(!e)return;
+    e.name=name;e.tags=tags;e.url=url;e.edited=true;uid=e.uid;
+  }
+  state.editing=null;
+  save();render();
+  flashRow(uid);
+  toast('saved to draft — remember to EXPORT when done');
+}
+
+/* ═══════════ EXPORT ═══════════ */
+
+const SECTIONS=[
+  ['anime','  /* ── ANIME SPECIALISTS ─────────────────────────────────── */'],
+  ['movies','  /* ── MOVIE SPECIALISTS ─────────────────────────────────── */'],
+  ['series','  /* ── SERIES SPECIALISTS ────────────────────────────────── */'],
+  ['ms','  /* ── MOVIES + SERIES (anime not supported) ─────────────── */'],
+  ['generalist','  /* ── GENERALISTS (all three — shown at bottom always) ──── */']
+];
+const DEFAULT_HEADER='/* WATCH MATRIX — site configuration */\n\nconst SITES = [\n';
+const FOOTER='];\n/* ═══════════════════════════════════════════════════════════════\n   END OF SITE CONFIGURATION\n═══════════════════════════════════════════════════════════════ */\n';
+
+function siteText(s,dead){
+  const url=s.url.includes('"')
+    ?(s.url.includes("'")?JSON.stringify(s.url):`'${s.url}'`)
+    :`"${s.url}"`;
+  const body=`    name: ${JSON.stringify(s.name)},\n    tags: [${s.tags.map(t=>`"${t}"`).join(', ')}],\n    url: ${url}\n`;
+  return dead?`  /*{\n${body}  },*/`:`  {\n${body}  },`;
+}
+
+function buildFile(){
+  let out=(originalHeader||DEFAULT_HEADER)+'\n\n';
+  for(const [key,banner] of SECTIONS){
+    const group=state.entries.filter(e=>sectionOf(e)===key);
+    if(!group.length)continue;
+    out+=banner+'\n\n';
+    for(const e of group)out+=siteText(e,e.status==='dead')+'\n\n';
+  }
+  return out+FOOTER;
+}
+
+function doExport(){
+  const text=buildFile();
+  const blob=new Blob([text],{type:'text/javascript'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='sites.js';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  const dead=state.entries.filter(e=>e.status==='dead').length;
+  toast(`sites.js downloaded — ${state.entries.length-dead} active · ${dead} commented. Upload it to your host.`);
+}
+
+/* ═══════════ TOAST ═══════════ */
+
+let toastTimer=null;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),4000);
+}
+
+/* ═══════════ EVENTS ═══════════ */
+
+const list=document.getElementById('list');
+
+list.addEventListener('click',ev=>{
+  const btn=ev.target.closest('[data-act]');
+  if(!btn)return;
+  const act=btn.dataset.act;
+
+  if(act==='save'){saveEditor();return;}
+  if(act==='cancel'){state.editing=null;render();return;}
+
+  const row=btn.closest('[data-uid]');
+  if(!row)return;
+  const uid=row.dataset.uid;
+  const e=findEntry(uid);
+  if(!e)return;
+
+  if(act==='ok')setStatus(uid,'ok');
+  else if(act==='dead')setStatus(uid,'dead');
+  else if(act==='changed')setStatus(uid,'changed');
+  else if(act.startsWith('test-')){
+    const k=act.slice(5);
+    if(!expanded[k])return;
+    window.open(resolveUrl(e.url,expanded[k]),'_blank','noopener');
+    e.opened=true;save();
+    row.querySelector('.name')?.insertAdjacentHTML('beforeend','');
+    render();
+  }
+  else if(act==='edit'){state.editing=uid;render();document.getElementById('ed-name')?.focus();document.getElementById('editor')?.scrollIntoView({block:'center'});}
+  else if(act==='del'){
+    if(confirm(`Remove "${e.name}" permanently?\n(Use ✗ instead to keep it commented out in the file.)`)){
+      state.entries=state.entries.filter(x=>x.uid!==uid);
+      save();render();
+    }
+  }
+  else if(act==='up')move(uid,-1);
+  else if(act==='down')move(uid,1);
+});
+
+list.addEventListener('input',ev=>{
+  if(ev.target.id==='ed-url')updatePreview();
+});
+
+/* drag & drop reorder */
+list.addEventListener('dragstart',ev=>{
+  const handle=ev.target.closest('.handle');
+  if(!handle)return;
+  const row=handle.closest('[data-uid]');
+  dragUid=row.dataset.uid;
+  ev.dataTransfer.effectAllowed='move';
+  ev.dataTransfer.setData('text/plain',dragUid);
+});
+list.addEventListener('dragover',ev=>{
+  const row=ev.target.closest('.row');
+  if(!row||row.dataset.uid===dragUid)return;
+  ev.preventDefault();
+  row.classList.add('drop-target');
+});
+list.addEventListener('dragleave',ev=>{
+  ev.target.closest('.row')?.classList.remove('drop-target');
+});
+list.addEventListener('drop',ev=>{
+  ev.preventDefault();
+  const row=ev.target.closest('.row');
+  if(!row||!dragUid||row.dataset.uid===dragUid)return;
+  const arr=state.entries;
+  const from=arr.findIndex(x=>x.uid===dragUid);
+  const [item]=arr.splice(from,1);
+  const to=arr.findIndex(x=>x.uid===row.dataset.uid);
+  arr.splice(to,0,item);
+  dragUid=null;
+  save();render();
+});
+list.addEventListener('dragend',()=>{
+  dragUid=null;
+  list.querySelectorAll('.drop-target').forEach(r=>r.classList.remove('drop-target'));
+});
+
+/* toolbar */
+document.getElementById('search').addEventListener('input',ev=>{state.search=ev.target.value;render();});
+document.getElementById('tabs').addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-filter]');if(!b)return;
+  state.filter=b.dataset.filter;
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  render();
+});
+document.getElementById('btn-next').addEventListener('click',()=>{
+  const next=visible().find(e=>!e.status);
+  if(next)flashRow(next.uid);else toast('nothing unchecked in this view');
+});
+document.getElementById('btn-add').addEventListener('click',()=>{
+  state.editing='NEW';render();
+  document.getElementById('editor')?.scrollIntoView({block:'center'});
+  document.getElementById('ed-name')?.focus();
+});
+document.getElementById('btn-export').addEventListener('click',doExport);
+document.getElementById('btn-copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(buildFile());toast('sites.js copied to clipboard');}
+  catch(e){toast('⚠ clipboard blocked — use PREVIEW + select manually');}
+});
+document.getElementById('btn-preview').addEventListener('click',()=>{
+  const out=document.getElementById('out');
+  out.classList.toggle('show');
+  if(out.classList.contains('show'))out.textContent=buildFile();
+});
+document.getElementById('btn-reload').addEventListener('click',async()=>{
+  if(!confirm('Discard the current draft and reload from sites.js?'))return;
+  await loadFromFile();render();
+  document.getElementById('banner').classList.remove('show');
+  toast('reloaded from sites.js');
+});
+document.getElementById('btn-fresh').addEventListener('click',async()=>{
+  if(!confirm('Discard the restored draft session?'))return;
+  await loadFromFile();render();
+  document.getElementById('banner').classList.remove('show');
+});
+document.getElementById('sig-save').addEventListener('click',()=>{
+  state.signals.movie=document.getElementById('sig-movie').value.trim();
+  state.signals.tv=document.getElementById('sig-tv').value.trim();
+  state.signals.anime=document.getElementById('sig-anime').value.trim();
+  expandSignals();save();render();
+  toast('test signals loaded — M / T / A buttons are live');
+});
+
+/* ═══════════ INIT ═══════════ */
+
+(async function init(){
+  const restored=loadSession();
+  if(!restored)await loadFromFile();
+  expandSignals();
+  document.getElementById('sig-movie').value=state.signals.movie;
+  document.getElementById('sig-tv').value=state.signals.tv;
+  document.getElementById('sig-anime').value=state.signals.anime;
+  render();
+  if(restored)document.getElementById('banner').classList.add('show');
+})();
+</script>
+</body>
+</html>
