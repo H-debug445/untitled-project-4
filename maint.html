@@ -79,6 +79,10 @@
     .tests button:hover:not(:disabled){border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 8px rgba(0,255,255,.3);}
     .ops button{padding:4px 7px;}
 
+    .backup-sub{margin-left:26px;border-color:#003333;background:rgba(0,14,14,.65);}
+    .backup-sub .name{color:var(--cyan);font-size:.7em;letter-spacing:.15em;}
+    #ed-backups{min-height:64px;resize:vertical;}
+
     .editor{border:1px solid var(--cyan);padding:14px;margin-bottom:6px;background:rgba(0,20,20,.6);}
     .editor .panel-label{color:var(--cyan);}
     .ed-grid{display:grid;gap:8px;}
@@ -260,6 +264,7 @@ let state={entries:[],signals:{movie:'',tv:'',anime:''},filter:'all',search:'',e
 let expanded={movie:null,tv:null,anime:null};
 let originalHeader=null;
 let dragUid=null;
+let expandedRows=new Set();
 
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify({entries:state.entries,signals:state.signals,header:originalHeader}));}catch(e){}
@@ -270,6 +275,7 @@ function loadSession(){
     const d=JSON.parse(localStorage.getItem(KEY));
     if(d&&Array.isArray(d.entries)&&d.entries.length){
       state.entries=d.entries;
+      state.entries.forEach(e=>{if(!Array.isArray(e.backups))e.backups=[];});
       state.signals=d.signals||state.signals;
       originalHeader=d.header||null;
       uidSeq=state.entries.length+1;
@@ -322,18 +328,27 @@ async function loadFromFile(){
       const parsed=parseSitesBody(raw.slice(idx+marker.length));
       entries=parsed.map(p=>({
         uid:'e'+(uidSeq++),name:p.obj.name,tags:p.obj.tags,url:p.obj.url,
+        backups:Array.isArray(p.obj.backups)?p.obj.backups:[],
         status:p.commented?'dead':null,fromComment:p.commented,isNew:false,edited:false,opened:false
       }));
       /* sanity check against the script-loaded array */
       const activeCount=entries.filter(e=>!e.fromComment).length;
       if(typeof SITES!=='undefined'&&activeCount!==SITES.length){
         const commented=entries.filter(e=>e.fromComment);
-        entries=SITES.map(s=>({uid:'e'+(uidSeq++),name:s.name,tags:s.tags,url:s.url,status:null,fromComment:false,isNew:false,edited:false,opened:false})).concat(commented);
+        entries=SITES.map(s=>({
+          uid:'e'+(uidSeq++),name:s.name,tags:s.tags,url:s.url,
+          backups:Array.isArray(s.backups)?s.backups:[],
+          status:null,fromComment:false,isNew:false,edited:false,opened:false
+        })).concat(commented);
       }
     }
   }catch(e){}
   if(!entries.length&&typeof SITES!=='undefined'){
-    entries=SITES.map(s=>({uid:'e'+(uidSeq++),name:s.name,tags:s.tags,url:s.url,status:null,fromComment:false,isNew:false,edited:false,opened:false}));
+    entries=SITES.map(s=>({
+      uid:'e'+(uidSeq++),name:s.name,tags:s.tags,url:s.url,
+      backups:Array.isArray(s.backups)?s.backups:[],
+      status:null,fromComment:false,isNew:false,edited:false,opened:false
+    }));
     toast('⚠ Loaded active sites only — open via your host (http) to include commented entries');
   }
   if(!entries.length){
@@ -388,7 +403,7 @@ function visible(){
 function tagsHtml(tags){return tags.map(t=>`<span class="tag tag-${esc(t)}">${esc(t)}</span>`).join('');}
 
 function editorHtml(entry){
-  const e=entry||{name:'',tags:[],url:''};
+  const e=entry||{name:'',tags:[],url:'',backups:[]};
   return `
   <div class="editor" id="editor">
     <div class="panel-label">// ${entry?'EDIT SITE':'ADD NEW SITE'} — drag the row afterwards to set its rank</div>
@@ -400,6 +415,7 @@ function editorHtml(entry){
         <label><input type="checkbox" id="ed-series" ${e.tags.includes('series')?'checked':''}> series</label>
       </div>
       <textarea id="ed-url" placeholder="https://example.com/watch/{TYPE_TV}/{TMDB}/{NEXT_S}/{NEXT_E}">${esc(e.url)}</textarea>
+      <textarea id="ed-backups" placeholder="Backup URL templates — one per line (optional)&#10;https://alt-domain.to/watch/{TYPE_TV}/{TMDB}/{NEXT_S}/{NEXT_E}">${esc((e.backups||[]).join('\n'))}</textarea>
       <div id="ed-prev"></div>
       <div class="ed-btns">
         <button data-act="save" class="primary">SAVE</button>
@@ -412,7 +428,9 @@ function editorHtml(entry){
 function rowHtml(e){
   const ghost=e.status==='dead';
   const st=s=>e.status===s?'on':'';
-  return `
+  const bc=(e.backups||[]).length;
+  const open=expandedRows.has(e.uid);
+  let html=`
   <div class="row ${ghost?'ghost':''}" id="row-${e.uid}" data-uid="${e.uid}">
     <span class="handle" draggable="true" title="Drag to reorder">≡</span>
     <div class="info">
@@ -434,12 +452,34 @@ function rowHtml(e){
       <button data-act="test-anime" ${expanded.anime?'':'disabled'} title="Open anime test link">A</button>
     </div>
     <div class="ops">
-      <button data-act="edit" title="Edit name / tags / URL">EDIT</button>
+      ${bc?`<button data-act="toggle-backups" title="Show / hide backup domains">${open?'▾':'▸'} ${bc} ALT</button>`:''}
+      <button data-act="edit" title="Edit name / tags / URL / backups">EDIT</button>
       <button data-act="up" title="Move up">▲</button>
       <button data-act="down" title="Move down">▼</button>
       <button data-act="del" title="Delete permanently (✗ keeps it commented instead)">🗑</button>
     </div>
   </div>`;
+  if(bc&&open)html+=backupRowsHtml(e);
+  return html;
+}
+
+function backupRowsHtml(e){
+  return e.backups.map((b,i)=>`
+  <div class="row backup-sub" data-uid="${e.uid}">
+    <div class="info">
+      <div class="name">↳ ALT ${i+1}</div>
+      <div class="domain">${esc(getDomain(b))}</div>
+    </div>
+    <div class="tests">
+      <button data-act="btest-movie" data-bi="${i}" ${expanded.movie?'':'disabled'} title="Test backup with movie signal">M</button>
+      <button data-act="btest-tv" data-bi="${i}" ${expanded.tv?'':'disabled'} title="Test backup with series signal">T</button>
+      <button data-act="btest-anime" data-bi="${i}" ${expanded.anime?'':'disabled'} title="Test backup with anime signal">A</button>
+    </div>
+    <div class="ops">
+      <button data-act="promote" data-bi="${i}" title="Make this the primary URL — current primary becomes a backup">⇧ PRIMARY</button>
+      <button data-act="bdel" data-bi="${i}" title="Remove this backup">🗑</button>
+    </div>
+  </div>`).join('');
 }
 
 function render(){
@@ -524,6 +564,7 @@ function move(uid,dir){
 function saveEditor(){
   const name=document.getElementById('ed-name').value.trim();
   const url=document.getElementById('ed-url').value.trim();
+  const backups=document.getElementById('ed-backups').value.split('\n').map(s=>s.trim()).filter(Boolean);
   const tags=[];
   if(document.getElementById('ed-anime').checked)tags.push('anime');
   if(document.getElementById('ed-movies').checked)tags.push('movies');
@@ -533,10 +574,10 @@ function saveEditor(){
   let uid;
   if(state.editing==='NEW'){
     uid='e'+(uidSeq++);
-    state.entries.push({uid,name,tags,url,status:null,fromComment:false,isNew:true,edited:false,opened:false});
+    state.entries.push({uid,name,tags,url,backups,status:null,fromComment:false,isNew:true,edited:false,opened:false});
   }else{
     const e=findEntry(state.editing);if(!e)return;
-    e.name=name;e.tags=tags;e.url=url;e.edited=true;uid=e.uid;
+    e.name=name;e.tags=tags;e.url=url;e.backups=backups;e.edited=true;uid=e.uid;
   }
   state.editing=null;
   save();render();
@@ -557,10 +598,16 @@ const DEFAULT_HEADER='/* WATCH MATRIX — site configuration */\n\nconst SITES =
 const FOOTER='];\n/* ═══════════════════════════════════════════════════════════════\n   END OF SITE CONFIGURATION\n═══════════════════════════════════════════════════════════════ */\n';
 
 function siteText(s,dead){
-  const url=s.url.includes('"')
-    ?(s.url.includes("'")?JSON.stringify(s.url):`'${s.url}'`)
-    :`"${s.url}"`;
-  const body=`    name: ${JSON.stringify(s.name)},\n    tags: [${s.tags.map(t=>`"${t}"`).join(', ')}],\n    url: ${url}\n`;
+  const q=u=>u.includes('"')?(u.includes("'")?JSON.stringify(u):`'${u}'`):`"${u}"`;
+  const lines=[
+    `    name: ${JSON.stringify(s.name)}`,
+    `    tags: [${s.tags.map(t=>`"${t}"`).join(', ')}]`,
+    `    url: ${q(s.url)}`
+  ];
+  if(s.backups&&s.backups.length){
+    lines.push(`    backups: [\n${s.backups.map(b=>`      ${q(b)}`).join(',\n')}\n    ]`);
+  }
+  const body=lines.join(',\n')+'\n';
   return dead?`  /*{\n${body}  },*/`:`  {\n${body}  },`;
 }
 
@@ -614,17 +661,42 @@ list.addEventListener('click',ev=>{
   const uid=row.dataset.uid;
   const e=findEntry(uid);
   if(!e)return;
+  const bi=btn.dataset.bi!==undefined?parseInt(btn.dataset.bi,10):-1;
 
   if(act==='ok')setStatus(uid,'ok');
   else if(act==='dead')setStatus(uid,'dead');
   else if(act==='changed')setStatus(uid,'changed');
+  else if(act==='toggle-backups'){
+    expandedRows.has(uid)?expandedRows.delete(uid):expandedRows.add(uid);
+    render();
+  }
+  else if(act.startsWith('btest-')){
+    const k=act.slice(6);
+    if(!expanded[k]||!e.backups[bi])return;
+    window.open(resolveUrl(e.backups[bi],expanded[k]),'_blank','noopener');
+    e.opened=true;save();render();
+  }
+  else if(act==='promote'){
+    const old=e.url;
+    e.url=e.backups[bi];
+    e.backups.splice(bi,1);
+    e.backups.unshift(old);
+    e.edited=true;
+    save();render();
+    toast(`⇧ ${getDomain(e.url)} is now primary — old primary kept as backup`);
+  }
+  else if(act==='bdel'){
+    if(confirm(`Remove backup domain ${getDomain(e.backups[bi])}?`)){
+      e.backups.splice(bi,1);
+      e.edited=true;
+      save();render();
+    }
+  }
   else if(act.startsWith('test-')){
     const k=act.slice(5);
     if(!expanded[k])return;
     window.open(resolveUrl(e.url,expanded[k]),'_blank','noopener');
-    e.opened=true;save();
-    row.querySelector('.name')?.insertAdjacentHTML('beforeend','');
-    render();
+    e.opened=true;save();render();
   }
   else if(act==='edit'){state.editing=uid;render();document.getElementById('ed-name')?.focus();document.getElementById('editor')?.scrollIntoView({block:'center'});}
   else if(act==='del'){
