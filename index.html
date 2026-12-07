@@ -208,6 +208,24 @@
       text-overflow: ellipsis;
     }
 
+    /* ── BACKUP DOMAINS ───────────────────────────────────── */
+    .cell { display: flex; flex-direction: column; min-width: 0; }
+    .backup-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+      padding: 4px 8px; border: 1px solid #002200; border-top: none;
+      background: rgba(0, 8, 0, 0.75);
+    }
+    .backup-tag { font-size: 0.55em; letter-spacing: 0.25em; color: var(--g2); }
+    .backup-link {
+      font-size: 0.6em; color: var(--g3); border: 1px solid #003300;
+      padding: 2px 6px; text-decoration: none; letter-spacing: 0.04em;
+      transition: all 0.12s;
+    }
+    .backup-link:hover {
+      color: var(--cyan); border-color: var(--cyan);
+      box-shadow: 0 0 6px rgba(0,255,255,0.25);
+    }
+
     /* ── TAGS ─────────────────────────────────────────────── */
     .tags {
       display: flex;
@@ -663,13 +681,19 @@ function tagsHtml(tags) {
 /* ── Card HTML ────────────────────────────────────────────── */
 function cardHtml(site, params) {
   const href = resolveUrl(site.url, params);
-  return `<a class="card" href="${href}" target="_blank" rel="noopener noreferrer">
-    <span class="card-left">
-      <span class="card-arrow">&#9654;</span>
-      <span class="card-name">${site.name}</span>
-    </span>
-    <span class="tags">${tagsHtml(site.tags)}</span>
-  </a>`;
+  const backups = (site.backups || []).map(b =>
+    `<a class="backup-link" href="${resolveUrl(b, params)}" target="_blank" rel="noopener noreferrer">▸ ${getDomain(b)}</a>`
+  ).join('');
+  return `<div class="cell">
+    <a class="card" href="${href}" target="_blank" rel="noopener noreferrer">
+      <span class="card-left">
+        <span class="card-arrow">&#9654;</span>
+        <span class="card-name">${site.name}</span>
+      </span>
+      <span class="tags">${tagsHtml(site.tags)}</span>
+    </a>
+    ${backups ? `<div class="backup-row"><span class="backup-tag">ALT</span>${backups}</div>` : ''}
+  </div>`;
 }
 
 /* ── Domain Extractor & Checker ───────────────────────────── */
@@ -698,18 +722,19 @@ function initMatrixChecker() {
     }
 
     const inputDomain = getDomain(val);
-    let isFound = false;
+    let match = null, isBackup = false;
 
     for (const site of SITES) {
-      const siteDomain = getDomain(site.url);
-      if (siteDomain === inputDomain) {
-        isFound = true;
-        break;
+      if (getDomain(site.url) === inputDomain) { match = site; break; }
+      if ((site.backups || []).some(b => getDomain(b) === inputDomain)) {
+        match = site; isBackup = true; break;
       }
     }
 
-    if (isFound) {
-      result.textContent = '> this site is part of the matrix';
+    if (match) {
+      result.textContent = isBackup
+        ? `> this site is part of the matrix (backup domain of ${match.name})`
+        : '> this site is part of the matrix';
       result.className = 'matrix-result found';
     } else {
       result.textContent = '> site unknown add to the matrix';
