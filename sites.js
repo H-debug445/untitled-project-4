@@ -87,7 +87,6 @@
 const SITES = [
 
   /* ── ANIME SPECIALISTS ─────────────────────────────────── */
-  // Add your anime-only sites here, in your preferred order.
 
   {
     name: "Enma",
@@ -95,11 +94,11 @@ const SITES = [
     url: "https://www.enma.lol/watch/{TITLE_SLUG}-{ANILIST}?ep={NEXT_E}"
   },
 
-  {
+  /*{
     name: "Just4Anime",
     tags: ["anime"],
     url: "https://just4anime.online/watch/{ANILIST}?n={NEXT_E}&server=jin&type=sub"
-  },
+  },*/
 
   /*{
     name: "Shiroko",
@@ -113,11 +112,11 @@ const SITES = [
     url: "https://anikitty.moe/anime/watch?anime={ANILIST}&episode=ep-{NEXT_E}"
   },*/
 
-  {
+  /*{
     name: "AniKuro",
     tags: ["anime"],
     url: "https://anikuro.ru/watch/{ANILIST}:{NEXT_E}"
-  },
+  },*/
 
   {
     name: "AnimeFrenzy",
@@ -125,11 +124,11 @@ const SITES = [
     url: "https://animefrenzy.cc/watch/{IMDB_MAL}/{NEXT_E}"
   },
 
-  {
+  /*{
     name: "AniChan",
     tags: ["anime"],
     url: "https://anichan.net/anime/{ANILIST}?ep={NEXT_E}"
-  },
+  },*/
 
   {
     name: "AniLast",
@@ -146,7 +145,7 @@ const SITES = [
   {
     name: "AniXo",
     tags: ["anime"],
-    url: "https://anixo.online/watch/{ANILIST}?ep={NEXT_E}"
+    url: "https://anixo.live/watch/{ANILIST}?ep={NEXT_E}"
   },
 
   {
@@ -481,11 +480,11 @@ const SITES = [
     url: "https://azmovies.to/search?q={TITLE_PLUS}"
   },
 
-  {
+  /*{
     name: "Fsharetv",
     tags: ["movies"],
     url: "https://fsharetv.cc/w/{TITLE_SLUG}-episode-1-{IMDB}"
-  },
+  },*/
 
   /* ── SERIES SPECIALISTS ────────────────────────────────── */
 
@@ -832,55 +831,55 @@ const SITES = [
   {
     name: "CineVibe",
     tags: ["movies", "series", "anime"],
-    url: 'https://cinevibe.to/watch/{TYPE_TV}/{TMDB}?season={NEXT_S}&episode={NEXT_E}'
+    url: "https://cinevibe.to/watch/{TYPE_TV}/{TMDB}?season={NEXT_S}&episode={NEXT_E}"
   },
 
   /*{
     name: "Nelvix",
     tags: ["movies", "series", "anime"],
-    url: 'https://nelvix.xyz/{TYPE_TV}/watch/{TMDB}/{NEXT_S}/{NEXT_E}'
+    url: "https://nelvix.xyz/{TYPE_TV}/watch/{TMDB}/{NEXT_S}/{NEXT_E}"
   },*/
 
   {
     name: "AmberFlix",
     tags: ["movies", "series", "anime"],
-    url: 'https://www.amberflix.xyz/en/watch/{TYPE_TV}/{TMDB}/{NEXT_S}/{NEXT_E}'
+    url: "https://www.amberflix.xyz/en/watch/{TYPE_TV}/{TMDB}/{NEXT_S}/{NEXT_E}"
   },
 
   {
     name: "KaitoVault",
     tags: ["movies", "series", "anime"],
-    url: 'https://kaitovault.com/watch/{TYPE_TV}/{TMDB}?season={NEXT_S}&episode={NEXT_E}'
+    url: "https://kaitovault.com/watch/{TYPE_TV}/{TMDB}?season={NEXT_S}&episode={NEXT_E}"
   },
 
   {
     name: "M-Zone",
     tags: ["movies", "series", "anime"],
-    url: 'https://www.m-zone.org/watch/{TYPE_TV}/{TMDB}?season={NEXT_S}&episode={NEXT_E}'
+    url: "https://www.m-zone.org/watch/{TYPE_TV}/{TMDB}?season={NEXT_S}&episode={NEXT_E}"
   },
 
   /*{
     name: "RedFlix",
     tags: ["movies", "series", "anime"],
-    url: 'https://redflix.co/{TYPE_TV}/{TMDB}/watch?season={NEXT_S}&episode={NEXT_E}'
+    url: "https://redflix.co/{TYPE_TV}/{TMDB}/watch?season={NEXT_S}&episode={NEXT_E}"
   },*/
 
   {
     name: "CandleStream",
     tags: ["movies", "series", "anime"],
-    url: 'https://candlestream.xyz/watch/{TYPE_TV}/{TMDB}/{NEXT_S}/{NEXT_E}'
+    url: "https://candlestream.xyz/watch/{TYPE_TV}/{TMDB}/{NEXT_S}/{NEXT_E}"
   },
 
   /*{
     name: "1PrimeShow",
     tags: ["movies", "series", "anime"],
-    url: 'https://1primeshow.online/{TYPE_TV}/{TMDB}/watch?season={NEXT_S}&episode={NEXT_E}'
+    url: "https://1primeshow.online/{TYPE_TV}/{TMDB}/watch?season={NEXT_S}&episode={NEXT_E}"
   },*/
 
   {
     name: "Filmex",
     tags: ["movies", "series", "anime"],
-    url: 'https://filmex.to/watch/{TYPE_TV}/{TMDB}/{NEXT_S}/{NEXT_E}'
+    url: "https://filmex.to/watch/{TYPE_TV}/{TMDB}/{NEXT_S}/{NEXT_E}"
   },
 
   {
@@ -892,31 +891,31 @@ const SITES = [
   {
     name: "youflex",
     tags: ["movies", "series", "anime"],
-    url: 'https://youflex.top/watch?type={TYPE_TV}&id={TMDB}&play=true&e={NEXT_E}&s={NEXT_S}&server=vidcx'
+    url: "https://youflex.top/watch?type={TYPE_TV}&id={TMDB}&play=true&e={NEXT_E}&s={NEXT_S}&server=vidcx"
   },
 
   {
     name: "Cinebytv",
     tags: ["movies", "series", "anime"],
-    url: 'https://cinebytv.com/watch/{TYPE_TV}/{TMDB}?season={NEXT_S}&episode={NEXT_E}'
+    url: "https://cinebytv.com/watch/{TYPE_TV}/{TMDB}?season={NEXT_S}&episode={NEXT_E}"
   },
 
   {
     name: "HDtodayz",
     tags: ["movies", "series", "anime"],
-    url: 'https://hdtodayz.net/watch/{TYPE_TV}/{TMDB}?season={NEXT_S}&episode={NEXT_E}'
+    url: "https://hdtodayz.net/watch/{TYPE_TV}/{TMDB}?season={NEXT_S}&episode={NEXT_E}"
   },
 
   {
     name: "BINGEFLIX",
     tags: ["movies", "series", "anime"],
-    url: 'https://bingeflix.tv/{TYPE_TV}/{TMDB}?season={NEXT_S}&episode={NEXT_E}'
+    url: "https://bingeflix.tv/{TYPE_TV}/{TMDB}?season={NEXT_S}&episode={NEXT_E}"
   },
 
   /*{
     name: "7REELS",
     tags: ["movies", "series", "anime"],
-    url: 'https://7reels.cc/{TYPE_TV}/{TMDB}/watch?s={NEXT_S}&e={NEXT_E}'
+    url: "https://7reels.cc/{TYPE_TV}/{TMDB}/watch?s={NEXT_S}&e={NEXT_E}"
   },*/
 
   {
@@ -946,7 +945,7 @@ const SITES = [
   {
     name: "WatchOrbit",
     tags: ["movies", "series", "anime"],
-    url: 'https://watchorbit.me/player/{TYPE_TV}/{TMDB}/{NEXT_S}/{NEXT_E}?src=0&srckey=vidsrc'
+    url: "https://watchorbit.me/player/{TYPE_TV}/{TMDB}/{NEXT_S}/{NEXT_E}?src=0&srckey=vidsrc"
   },
 
   {
@@ -964,7 +963,7 @@ const SITES = [
   {
     name: "frameXTV",
     tags: ["movies", "series", "anime"],
-    url: 'https://framextv.xyz/watch/{TMDB}/{NEXT_S}/{NEXT_E}'
+    url: "https://framextv.xyz/watch/{TMDB}/{NEXT_S}/{NEXT_E}"
   },
 
   {
@@ -988,19 +987,19 @@ const SITES = [
   {
     name: "ZetMoon",
     tags: ["movies", "series", "anime"],
-    url: 'https://zetmoon.live/watch?type={TYPE_TV}&id={TMDB}&play=true&e={NEXT_E}&s={NEXT_S}&server=playbox'
+    url: "https://zetmoon.live/watch?type={TYPE_TV}&id={TMDB}&play=true&e={NEXT_E}&s={NEXT_S}&server=playbox"
   },
 
   {
     name: "PopcornMovies",
     tags: ["movies", "series", "anime"],
-    url: 'https://popcornmovies.ac/watch/{TYPE_TV}/{TMDB}?s={NEXT_S}&e={NEXT_E}'
+    url: "https://popcornmovies.ac/watch/{TYPE_TV}/{TMDB}?s={NEXT_S}&e={NEXT_E}"
   },
 
   {
     name: "Atlantic",
     tags: ["movies", "series", "anime"],
-    url: 'https://atlantic.st/watch/{TMDB}/{NEXT_S}/{NEXT_E}'
+    url: "https://atlantic.st/watch/{TMDB}/{NEXT_S}/{NEXT_E}"
   },
 
   {
@@ -1054,7 +1053,7 @@ const SITES = [
   {
     name: "cinewave",
     tags: ["movies", "series", "anime"],
-    url: 'https://watch.cinewave.qzz.io/details/{TYPE_TV}/{TMDB}'
+    url: "https://watch.cinewave.qzz.io/details/{TYPE_TV}/{TMDB}"
   },
 
   {
@@ -1072,13 +1071,13 @@ const SITES = [
   {
     name: "BoomFlix",
     tags: ["movies", "series", "anime"],
-    url: 'https://boomflix.pages.dev/title/{TYPE_TV}/{TMDB}'
+    url: "https://boomflix.pages.dev/title/{TYPE_TV}/{TMDB}"
   },
 
   {
     name: "3eyedraven",
     tags: ["movies", "series", "anime"],
-    url: 'https://3eyedraven.watch/title/{TITLE_SLUG}-{TMDB}'
+    url: "https://3eyedraven.watch/title/{TITLE_SLUG}-{TMDB}"
   },
 
   {
@@ -1138,7 +1137,7 @@ const SITES = [
   {
     name: "Snowstream",
     tags: ["movies", "series", "anime"],
-    url: 'https://snowstream.vercel.app/{TYPE_TV}/{TMDB}/watch'
+    url: "https://snowstream.vercel.app/{TYPE_TV}/{TMDB}/watch"
   },
 
   {
@@ -1174,7 +1173,7 @@ const SITES = [
   /*{
     name: "Boredflix",
     tags: ["movies", "series", "anime"],
-    url: 'https://www.boredflix.tv/{TYPE_TV}/{TMDB}'
+    url: "https://www.boredflix.tv/{TYPE_TV}/{TMDB}"
   },*/
 
   {
