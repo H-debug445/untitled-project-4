@@ -664,6 +664,27 @@ function getType(params) {
   return 'tv';
 }
 
+/* ── Per-type URL layouts ─────────────────────────────────── */
+/* url can be a string, or { tv: "...", anime: "...", movie: "...", default: "..." } */
+function pickTemplate(urlVal, type) {
+  if (typeof urlVal === 'string') return urlVal || null;
+  if (urlVal && typeof urlVal === 'object') {
+    const alias = { series: 'tv', movies: 'movie' };
+    const norm = {};
+    for (const k in urlVal) norm[alias[k.toLowerCase()] || k.toLowerCase()] = urlVal[k];
+    return norm[type] || norm.default || null;
+  }
+  return null;
+}
+
+function allTemplates(urlVal) {
+  if (typeof urlVal === 'string') return urlVal ? [urlVal] : [];
+  if (urlVal && typeof urlVal === 'object') {
+    return Object.values(urlVal).filter(v => typeof v === 'string' && v);
+  }
+  return [];
+}
+
 /* ── Site classification ──────────────────────────────────── */
 function isGeneralist(site) {
   return site.tags.includes('anime') && site.tags.includes('movies') && site.tags.includes('series');
@@ -680,10 +701,15 @@ function tagsHtml(tags) {
 
 /* ── Card HTML ────────────────────────────────────────────── */
 function cardHtml(site, params) {
-  const href = resolveUrl(site.url, params);
-  const backups = (site.backups || []).map(b =>
-    `<a class="backup-link" href="${resolveUrl(b, params)}" target="_blank" rel="noopener noreferrer">▸ ${getDomain(b)}</a>`
-  ).join('');
+  const type = getType(params);
+  const tmpl = pickTemplate(site.url, type);
+  if (!tmpl) return ''; // no layout for this type — card hidden
+  const href = resolveUrl(tmpl, params);
+  const backups = (site.backups || [])
+    .map(b => pickTemplate(b, type))
+    .filter(Boolean)
+    .map(b => `<a class="backup-link" href="${resolveUrl(b, params)}" target="_blank" rel="noopener noreferrer">▸ ${getDomain(b)}</a>`)
+    .join('');
   return `<div class="cell">
     <a class="card" href="${href}" target="_blank" rel="noopener noreferrer">
       <span class="card-left">
@@ -698,7 +724,7 @@ function cardHtml(site, params) {
 
 /* ── Domain Extractor & Checker ───────────────────────────── */
 function getDomain(urlString) {
-  if (!urlString) return '';
+  if (!urlString || typeof urlString !== 'string') return '';
   // Remove protocol and www.
   let domain = urlString.replace(/^(https?:\/\/)?(www\.)?/i, '');
   // Remove path, query, hash, port
@@ -725,8 +751,10 @@ function initMatrixChecker() {
     let match = null, isBackup = false;
 
     for (const site of SITES) {
-      if (getDomain(site.url) === inputDomain) { match = site; break; }
-      if ((site.backups || []).some(b => getDomain(b) === inputDomain)) {
+      if (allTemplates(site.url).map(getDomain).includes(inputDomain)) {
+        match = site; break;
+      }
+      if ((site.backups || []).flatMap(allTemplates).map(getDomain).includes(inputDomain)) {
         match = site; isBackup = true; break;
       }
     }
@@ -820,9 +848,10 @@ function render() {
     params.KITSU   && `Kitsu <span>${params.KITSU}</span>`,
   ].filter(Boolean);
 
-  /* Sort sites */
-  const specialists = SITES.filter(s => isSpecialistFor(s, typeKey));
-  const generalists = SITES.filter(s => isGeneralist(s));
+  /* Sort sites — only those with a layout for the current type */
+  const supported   = SITES.filter(s => pickTemplate(s.url, type));
+  const specialists = supported.filter(s => isSpecialistFor(s, typeKey));
+  const generalists = supported.filter(s => isGeneralist(s));
 
   /* Section header text */
   const sectionLbl = {
