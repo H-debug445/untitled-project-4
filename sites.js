@@ -589,6 +589,16 @@ const SITES = [
     url: "https://hexa.su/watch/{TYPE_TV}/{TMDB}/{NEXT_S}/{NEXT_E}"
   },
 
+  {
+    name: "PiePrime",
+    tags: ["anime", "movies", "series"],
+    url: {
+      tv: "https://pieprime.cc/watch/{TITLE_SLUG}-{TMDB}?type={TYPE_TV}&season={NEXT_S}&episode={NEXT_E}",
+      anime: "https://pieprime.cc/anime/watch/{TITLE_SLUG}-{ANILIST}?ep={NEXT_E}",
+      movie: "https://pieprime.cc/watch/{TITLE_SLUG}-{TMDB}?type={TYPE_TV}"
+    }
+  },
+
   /*{
     name: "STELLAR",
     tags: ["movies", "series", "anime"],
