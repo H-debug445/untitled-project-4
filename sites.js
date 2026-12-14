@@ -89,6 +89,20 @@ const SITES = [
   /* ── ANIME SPECIALISTS ─────────────────────────────────── */
 
   {
+    name: "Miruro",
+    tags: ["anime"],
+    url: "https://www.miruro.cx/search?query={TITLE_PLUS}&sort=-popularity",
+    malsync: true
+  },
+
+  {
+    name: "RE:ANIME",
+    tags: ["anime"],
+    url: "https://reanime.cz/search?q={TITLE}",
+    malsync: true
+  },
+
+  {
     name: "Enma",
     tags: ["anime"],
     url: "https://www.enma.lol/watch/{TITLE_SLUG}-{ANILIST}?ep={NEXT_E}"
@@ -230,12 +244,6 @@ const SITES = [
   },*/
 
   /*{
-    name: "AniVibe",
-    tags: ["anime"],
-    url: "https://anivibe.to/watch/{TITLE_SLUG}-season-{NEXT_S}-episode-{NEXT_E}"
-  },*/
-
-  /*{
     name: "Luna",
     tags: ["anime"],
     url: "https://luna-stream.me/anime/{TITLE_SLUG}-{ANILIST}/ep{NEXT_E}/sub?host=Zenith"
@@ -266,6 +274,24 @@ const SITES = [
   },
 
   {
+    name: "PimpAnime",
+    tags: ["anime"],
+    url: "https://pimpanime.nl/{TITLE_SLUG}-{ANILIST}/episode-{NEXT_E}"
+  },
+
+  {
+    name: "Tatakai",
+    tags: ["anime"],
+    url: "https://tatakai.me/watch/{ANILIST}%3Fep%3D{NEXT_E}"
+  },
+
+  /*{
+    name: "AniVibe",
+    tags: ["anime"],
+    url: "https://anivibe.to/watch/{TITLE_SLUG}-season-{NEXT_S}-episode-{NEXT_E}"
+  },*/
+
+  {
     name: "ANIMOTVSLASH",
     tags: ["anime"],
     url: "https://animotvslash.org/{TITLE_SLUG}-episode-{NEXT_E}/"
@@ -276,6 +302,12 @@ const SITES = [
     tags: ["anime"],
     url: "https://aniwatchtv.ro/{TITLE_SLUG}-episode-{NEXT_E}/"
   },
+
+  /*{
+    name: "KotoTV",
+    tags: ["anime"],
+    url: "https://kototv.to/anime/{TITLE_SLUG}/watch/{NEXT_E}"
+  },*/
 
   {
     name: "Meguanime",
@@ -289,17 +321,23 @@ const SITES = [
     url: "https://animeya.cc/watch/{TITLE_SLUG}-{ANILIST}"
   },
 
-  /*{
-    name: "KotoTV",
-    tags: ["anime"],
-    url: "https://kototv.to/anime/{TITLE_SLUG}/watch/{NEXT_E}"
-  },*/
-
   {
     name: "BAnime",
     tags: ["anime"],
     url: "https://banime.top/anime/{TITLE_SLUG}"
   },
+
+  {
+    name: "AnimeWorld",
+    tags: ["anime"],
+    url: "https://watchanimeworld.one/series/{TITLE_SLUG}/"
+  },
+
+  /*{
+    name: "AV1please",
+    tags: ["anime"],
+    url: "https://av1please.com/anime/{TITLE_SLUG}"
+  },*/
 
   /*{
     name: "OniAnime",
@@ -330,21 +368,9 @@ const SITES = [
   },
 
   {
-    name: "PimpAnime",
-    tags: ["anime"],
-    url: "https://pimpanime.nl/{TITLE_SLUG}-{ANILIST}/episode-{NEXT_E}"
-  },
-
-  {
     name: "Anikoto",
     tags: ["anime"],
     url: "https://anikoto.cz/filter?keyword={TITLE_PLUS}"
-  },
-
-  {
-    name: "AnimeWorld",
-    tags: ["anime"],
-    url: "https://watchanimeworld.one/series/{TITLE_SLUG}/"
   },
 
   {
@@ -461,19 +487,55 @@ const SITES = [
     url: "https://www.anime-loads.org/search?q={TITLE_PLUS}"
   },*/
 
-  /*{
-    name: "AV1please",
-    tags: ["anime"],
-    url: "https://av1please.com/anime/{TITLE_SLUG}"
-  },*/
-
   {
     name: "Animegers",
     tags: ["anime"],
     url: "https://animegers.com/search?keyword={TITLE_PLUS}"
   },
 
+  {
+    name: "PAHENIME",
+    tags: ["anime"],
+    url: "https://pahenime.com/search?q={TITLE}"
+  },
+
+  {
+    name: "AniDream",
+    tags: ["anime"],
+    url: "https://anidream.to/browse?q={TITLE_PLUS}"
+  },
+
+  {
+    name: "AniClipse",
+    tags: ["anime"],
+    url: "https://aniclipse.com/search?q={TITLE}"
+  },
+
+  {
+    name: "WeebTube",
+    tags: ["anime"],
+    url: "https://weebtube.cc/search?q={TITLE}"
+  },
+
+  {
+    name: "Aniyan",
+    tags: ["anime"],
+    url: "https://aniyan.to/search?keyword={TITLE_PLUS}"
+  },
+
+  {
+    name: "Tsukuyomi",
+    tags: ["anime"],
+    url: "https://tsukuyomi.tv/search?q={TITLE_PLUS}"
+  },
+
   /* ── MOVIE SPECIALISTS ─────────────────────────────────── */
+
+  /*{
+    name: "Fsharetv",
+    tags: ["movies"],
+    url: "https://fsharetv.cc/w/{TITLE_SLUG}-episode-1-{IMDB}"
+  },*/
 
   {
     name: "Filmo",
@@ -486,12 +548,6 @@ const SITES = [
     tags: ["movies"],
     url: "https://azmovies.to/search?q={TITLE_PLUS}"
   },
-
-  /*{
-    name: "Fsharetv",
-    tags: ["movies"],
-    url: "https://fsharetv.cc/w/{TITLE_SLUG}-episode-1-{IMDB}"
-  },*/
 
   /* ── SERIES SPECIALISTS ────────────────────────────────── */
 
@@ -637,12 +693,6 @@ const SITES = [
     name: "SweetFox",
     tags: ["anime", "movies", "series"],
     url: "https://sweetfox.st/#watch/{TYPE_TV}/{TMDB}?s={NEXT_S}&e={NEXT_E}"
-  },
-
-  {
-    name: "Sleepy",
-    tags: ["anime", "movies", "series"],
-    url: "https://sleepy.lat/{!TYPE TV='s' ANIME='a' MOVIE='m'}/{TITLE_SLUG}-{!ID TV='tmdb' ANIME='anilist' MOVIE='tmdb'}/w/"
   },
 
   {
@@ -795,12 +845,6 @@ const SITES = [
     url: "https://vuflix.co/{TYPE_TV}/{TITLE_SLUG}/{TMDB}?s={NEXT_S}&e={NEXT_E}"
   },
 
-  /*{
-    name: "Cintaro",
-    tags: ["movies", "series", "anime"],
-    url: "https://cinetaro.tv/watch/{TMDB}?ep={NEXT_E}"
-  },*/
-
   {
     name: "Flixtrz",
     tags: ["movies", "series", "anime"],
@@ -817,12 +861,6 @@ const SITES = [
     name: "ChillFlix",
     tags: ["movies", "series", "anime"],
     url: "https://chillflix.to/watch/{TYPE_TV}-{TMDB}?play=1&season={NEXT_S}&episode={NEXT_E}"
-  },*/
-
-  /*{
-    name: "NetPlayz",
-    tags: ["movies", "series", "anime"],
-    url: "https://netplayz.live/watch?type={TYPE_TV}&id={TMDB}&play=true&e={NEXT_E}&server=alpha"
   },*/
 
   /*{
@@ -1029,12 +1067,6 @@ const SITES = [
     url: "https://lightflix.app/en/watch/{!TYPE TV='tv' ANIME='tv' MOVIE='movie'}/{TMDB}-{NEXT_S}-{NEXT_E}"
   },
 
-  /*{
-    name: "AZseries",
-    tags: ["movies", "series", "anime"],
-    url: 'https://azseries.org/{!TYPE TV="episodes" ANIME="episodes" MOVIE="movie"}/{TITLE_SLUG}-{!TYPE TV="season" ANIME="season" MOVIE="-"}-{NEXT_S}-{!TYPE TV="episode" ANIME="episode" MOVIE="-"}-{NEXT_E}/'
-  },*/
-
   {
     name: "ZetMoon",
     tags: ["movies", "series", "anime"],
@@ -1083,11 +1115,53 @@ const SITES = [
     url: "https://zxcprime.icu/watch/{TYPE_TV}/{TMDB}/{NEXT_S}/{NEXT_E}"
   },*/
 
+  {
+    name: "Nexa",
+    tags: ["series", "movies", "anime"],
+    url: "https://nexa.mov/watch/{!TYPE TV='tmdb-tv' ANIME='anilist' MOVIE='tmdb-movie'}/{!ID TV='tmdb' ANIME='anilist' MOVIE='tmdb'}{!TYPE TV='/' ANIME='/' MOVIE=''}{!TYPE TV='s' ANIME='' MOVIE=''}{!ID TV='NEXT_S'}{!TYPE TV='-e' ANIME='e' MOVIE=''}{NEXT_E}?src=search"
+  },
+
+  {
+    name: "dulo",
+    tags: ["anime", "movies", "series"],
+    url: "https://dulo.foo/watch/{TYPE_TV}/{TMDB}{!TYPE TV='?s=' ANIME='?s=' MOVIE=''}{NEXT_S}{!TYPE TV='&e=' ANIME='&e=' MOVIE=''}{NEXT_E}"
+  },
+
+  {
+    name: "Watched",
+    tags: ["anime", "movies", "series"],
+    url: "https://watched.cx/{TYPE_TV}/{TMDB}{!TYPE TV='?s=' ANIME='?s=' MOVIE=''}{NEXT_S}{!TYPE TV='&e=' ANIME='&e=' MOVIE=''}{NEXT_E}"
+  },
+
+  {
+    name: "Youplex",
+    tags: ["anime", "movies", "series"],
+    url: "https://youplex.site/watch/{TYPE_TV}/{TITLE_SLUG}/play?id={TMDB}{!TYPE TV='&season=' ANIME='&season=' MOVIE=''}{NEXT_S}{!TYPE TV='&episode=' ANIME='&episode=' MOVIE=''}{NEXT_E}"
+  },
+
   /*{
-    name: "VidPlay",
+    name: "Cintaro",
     tags: ["movies", "series", "anime"],
-    url: 'https://vidplay.to/stream/embed?imdbid={IMDB}&tmdbid={TMDB}&type={!TYPE TV="series" ANIME="series" MOVIE="movie"}&name={TITLE}&year={YEAR}&season={NEXT_S}&episode={NEXT_E}'
+    url: "https://cinetaro.tv/watch/{TMDB}?ep={NEXT_E}"
   },*/
+
+  /*{
+    name: "NetPlayz",
+    tags: ["movies", "series", "anime"],
+    url: "https://netplayz.live/watch?type={TYPE_TV}&id={TMDB}&play=true&e={NEXT_E}&server=alpha"
+  },*/
+
+  /*{
+    name: "AZseries",
+    tags: ["movies", "series", "anime"],
+    url: 'https://azseries.org/{!TYPE TV="episodes" ANIME="episodes" MOVIE="movie"}/{TITLE_SLUG}-{!TYPE TV="season" ANIME="season" MOVIE="-"}-{NEXT_S}-{!TYPE TV="episode" ANIME="episode" MOVIE="-"}-{NEXT_E}/'
+  },*/
+
+  {
+    name: "Sleepy",
+    tags: ["anime", "movies", "series"],
+    url: "https://sleepy.lat/{!TYPE TV='s' ANIME='a' MOVIE='m'}/{TITLE_SLUG}-{!ID TV='tmdb' ANIME='anilist' MOVIE='tmdb'}/w/"
+  },
 
   /*{
     name: "WarFlix",
@@ -1257,6 +1331,24 @@ const SITES = [
     url: 'https://allyoucanwatch.net/{!TYPE TV="serie" ANIME="serie" MOVIE="movie"}/{TMDB}'
   },*/
 
+  {
+    name: "Ghostflix",
+    tags: ["anime", "movies", "series"],
+    url: "https://ghostflix.st/play?id={TMDB}&type={TYPE_TV}"
+  },
+
+  {
+    name: "Apexmovies",
+    tags: ["movies", "series", "anime"],
+    url: "https://apexmovies.net/{TITLE_SLUG}"
+  },
+
+  /*{
+    name: "VidPlay",
+    tags: ["movies", "series", "anime"],
+    url: 'https://vidplay.to/stream/embed?imdbid={IMDB}&tmdbid={TMDB}&type={!TYPE TV="series" ANIME="series" MOVIE="movie"}&name={TITLE}&year={YEAR}&season={NEXT_S}&episode={NEXT_E}'
+  },*/
+
   /*{
     name: "BingeBang",
     tags: ["movies", "series", "anime"],
@@ -1304,12 +1396,6 @@ const SITES = [
     tags: ["movies", "series", "anime"],
     url: "https://koddo.ch/en/search?q={TITLE}"
   },*/
-
-  {
-    name: "Apexmovies",
-    tags: ["movies", "series", "anime"],
-    url: "https://apexmovies.net/{TITLE_SLUG}"
-  },
 
   /*{
     name: "Nepu",
@@ -1412,6 +1498,42 @@ const SITES = [
     tags: ["movies", "series", "anime"],
     url: "https://www.levidia.ch/search.php?q={TITLE_PLUS}&submit.x=0&submit.y=0"
   },*/
+
+  {
+    name: "Spacedom",
+    tags: ["anime", "movies", "series"],
+    url: "https://spacedom.live/search?q={TITLE_PLUS}"
+  },
+
+  {
+    name: "BingeBang",
+    tags: ["anime", "movies", "series"],
+    url: "https://bingebang.sx/explore?type={TYPE_TV}&q={TITLE}"
+  },
+
+  {
+    name: "ThugTV",
+    tags: ["series", "movies", "anime"],
+    url: "https://thugtv.cc/search?q={TITLE_PLUS}"
+  },
+
+  {
+    name: "Koddo",
+    tags: ["series", "movies", "anime"],
+    url: "https://koddo.to/en/search?q={TITLE}"
+  },
+
+  {
+    name: "moanatv",
+    tags: ["series", "movies", "anime"],
+    url: "https://moanatv.live/beta/search?q={TITLE}"
+  },
+
+  {
+    name: "NEPU",
+    tags: ["anime", "movies", "series"],
+    url: "https://nepu.cc/search/{TITLE}"
+  },
 
 ];
 /* ═══════════════════════════════════════════════════════════════
