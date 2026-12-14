@@ -9,7 +9,7 @@
   <style>
     :root{
       --g0:#000;--g1:#001200;--g2:#003300;--g3:#006600;--g4:#00cc33;--g5:#00ff41;--g6:#aaffaa;
-      --cyan:#00ffff;--yellow:#ffff00;--magenta:#ff44ff;--red:#ff5555;--amber:#ffaa00;
+      --cyan:#00ffff;--yellow:#ffff00;--magenta:#ff44ff;--red:#ff5555;--amber:#ffaa00;--violet:#aa66ff;
       --surface:rgba(0,14,0,.78);--surface2:rgba(0,20,20,.55);--line:#002200;--line2:#003333;
     }
     *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
@@ -21,8 +21,9 @@
     ::-webkit-scrollbar-corner{background:var(--g1);}
 
     body{background:
-        radial-gradient(1200px 600px at 15% -10%,rgba(0,255,65,.07),transparent 60%),
-        radial-gradient(900px 500px at 100% 0%,rgba(0,255,255,.05),transparent 55%),
+        radial-gradient(1200px 600px at 12% -10%,rgba(0,255,65,.08),transparent 60%),
+        radial-gradient(900px 520px at 100% 0%,rgba(0,255,255,.055),transparent 55%),
+        radial-gradient(700px 420px at 50% 110%,rgba(170,102,255,.05),transparent 60%),
         var(--g0);
       color:var(--g5);font-family:'Courier New',Courier,monospace;min-height:100vh;}
     body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;
@@ -35,7 +36,10 @@
     h1 small{display:block;font-size:.58em;color:var(--g3);letter-spacing:.2em;margin-top:9px;text-shadow:none;}
 
     .panel{border:1px dashed var(--g3);padding:14px;margin-bottom:14px;background:var(--surface);}
-    .panel-label{font-size:.66em;letter-spacing:.28em;color:var(--g4);margin-bottom:11px;line-height:1.7;}
+    .panel-label{font-size:.66em;letter-spacing:.26em;color:var(--g4);margin-bottom:11px;line-height:1.8;}
+    .panel-note{font-size:.6em;color:var(--g3);letter-spacing:.06em;line-height:1.85;margin-top:9px;
+      border-left:2px solid var(--g2);padding-left:9px;}
+    .panel-note b{color:var(--amber);}
 
     .sig-grid,.in-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(258px,1fr));gap:11px;}
     .sig label,.in-cols label{font-size:.6em;letter-spacing:.2em;color:var(--g3);display:block;margin-bottom:5px;}
@@ -47,7 +51,7 @@
     select{background:rgba(0,18,0,.9);border:1px solid var(--g3);color:var(--g5);font-family:inherit;
       font-size:.8em;padding:5px 7px;outline:none;cursor:pointer;}
     select:focus{border-color:var(--g5);box-shadow:0 0 8px rgba(0,255,65,.3);}
-    input[type=checkbox]{accent-color:#00cc33;cursor:pointer;width:14px;height:14px;}
+    input[type=checkbox],input[type=radio]{accent-color:#00cc33;cursor:pointer;width:14px;height:14px;}
     .sig-sum{font-size:.6em;color:var(--g4);margin-top:5px;min-height:1.3em;letter-spacing:.06em;}
 
     button{background:transparent;border:1px solid var(--g3);color:var(--g4);font-family:inherit;
@@ -56,6 +60,8 @@
     button:active:not(:disabled){transform:translateY(1px);}
     button:disabled{opacity:.28;cursor:not-allowed;}
     button.primary{border-color:var(--g5);color:var(--g5);}
+    button.violet{border-color:var(--violet);color:var(--violet);}
+    button.violet:hover:not(:disabled){border-color:var(--magenta);color:var(--magenta);background:rgba(170,102,255,.1);box-shadow:0 0 12px rgba(170,102,255,.35);}
     button:focus-visible{outline:1px solid var(--cyan);outline-offset:2px;}
 
     #toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;
@@ -92,6 +98,26 @@
     .in-group textarea{min-height:40px;}
     .in-need{border:1px dashed #666600;padding:9px;background:rgba(30,30,0,.24);}
 
+    .solver{border:1px solid var(--violet);padding:11px;margin-top:9px;
+      background:linear-gradient(180deg,rgba(24,0,40,.6),rgba(10,0,20,.45));
+      box-shadow:0 0 18px rgba(170,102,255,.14),inset 0 0 18px rgba(170,102,255,.04);}
+    .solver-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:8px;}
+    .solver-title{font-size:.62em;letter-spacing:.24em;color:var(--violet);}
+    .solver-badge{font-size:.56em;border:1px solid;padding:2px 7px;letter-spacing:.1em;}
+    .sb-ok{color:var(--g5);border-color:var(--g5);}
+    .sb-no{color:var(--amber);border-color:#664400;}
+    .solver-code{font-size:.62em;line-height:1.75;word-break:break-all;color:var(--g6);
+      border:1px dashed #3a2a55;padding:9px;background:rgba(0,0,0,.5);max-height:150px;overflow:auto;}
+    .solver-checks{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:.6em;letter-spacing:.08em;}
+    .sc-ok{color:var(--g5);}
+    .sc-bad{color:var(--red);}
+    .solver-note{font-size:.58em;color:var(--g3);line-height:1.8;margin-top:8px;border-left:2px solid #3a2a55;padding-left:9px;}
+    .solver-note b{color:var(--amber);}
+    .solver-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;}
+    .solver-diff{font-size:.55em;color:#7a5aa0;word-break:break-all;line-height:1.7;margin-top:5px;}
+    .choice{display:flex;gap:14px;font-size:.62em;letter-spacing:.1em;margin-top:9px;flex-wrap:wrap;}
+    .choice label{display:flex;gap:6px;align-items:center;cursor:pointer;color:var(--g4);}
+
     .row{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);
       margin-bottom:4px;background:var(--surface);flex-wrap:wrap;transition:border-color .13s,background .13s;}
     .row:hover{border-color:var(--g3);background:rgba(0,22,0,.85);}
@@ -108,6 +134,7 @@
     .name{font-size:.79em;letter-spacing:.04em;}
     .domain{font-size:.58em;color:var(--g3);letter-spacing:.06em;margin-top:2px;}
     .mini{font-size:.58em;border:1px solid var(--cyan);color:var(--cyan);padding:1px 5px;vertical-align:middle;}
+    .mini.uni{border-color:var(--violet);color:var(--violet);}
     .opened-dot{color:var(--cyan);font-size:.7em;}
 
     .tier-badge{font-size:.58em;border:1px solid;padding:3px 7px;letter-spacing:.1em;flex-shrink:0;cursor:help;}
@@ -148,7 +175,7 @@
     .ed-quick{display:flex;gap:6px;align-items:stretch;flex-wrap:wrap;border:1px dashed var(--line2);padding:9px;background:rgba(0,20,20,.4);}
     .ed-quick input[type=text]{flex:1;min-width:200px;}
     .ed-lbl{font-size:.58em;letter-spacing:.2em;color:var(--g3);}
-    .ed-mode{display:flex;gap:6px;}
+    .ed-mode{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
     .ed-mode button.on{border-color:var(--cyan);color:var(--cyan);background:rgba(0,255,255,.1);}
     .ed-type{border:1px solid var(--line2);padding:10px;background:rgba(0,16,16,.5);}
     .ed-type.need{border:1px dashed #666600;background:rgba(30,30,0,.22);}
@@ -195,7 +222,7 @@
 <div id="wrap">
 
   <h1>◈ MATRIX MAINTENANCE CONSOLE ◈
-    <small>TEST · MARK · RANK · INFER · EXPORT — sites.js IS REBUILT FOR YOU</small>
+    <small>TEST · MARK · RANK · INFER · SOLVE · EXPORT — sites.js IS REBUILT FOR YOU</small>
   </h1>
 
   <div id="banner">
@@ -204,7 +231,7 @@
   </div>
 
   <div class="panel">
-    <div class="panel-label">// TEST SIGNALS — paste your Watch Matrix URLs once (movie / series / anime). These supply the real IDs, slugs and episode numbers used for inference and verification.</div>
+    <div class="panel-label">// TEST SIGNALS — paste your Watch Matrix URLs once (movie / series / anime). These supply the real IDs, slugs and episode numbers used for inference, solving and verification.</div>
     <div class="sig-grid">
       <div class="sig">
         <label>MOVIE SIGNAL URL</label>
@@ -223,10 +250,11 @@
       </div>
     </div>
     <div style="margin-top:11px;"><button id="sig-save" class="primary">LOAD SIGNALS</button></div>
+    <div class="panel-note">Each type is verified against <b>its own signal</b>. A movie URL has no season or episode — those tokens are meant to collapse to empty there, and that counts as a pass, not a failure.</div>
   </div>
 
   <div class="panel" id="intake">
-    <div class="panel-label">// BULK INTAKE — paste REAL URLs while viewing your test media (one per line, optional "Name | URL"). In review, tick every type a site supports to summon URL fields for the rest.</div>
+    <div class="panel-label">// BULK INTAKE — paste REAL URLs while viewing your test media (one per line, optional "Name | URL"). Sites seen in 2+ columns are auto-solved into ONE shared template when possible.</div>
     <div class="in-cols">
       <div>
         <label>MOVIE URLs</label>
@@ -243,6 +271,7 @@
     </div>
     <div style="margin-top:11px;display:flex;gap:8px;flex-wrap:wrap;">
       <button id="in-run" class="primary">⚡ INFER TEMPLATES</button>
+      <button id="in-solve" class="violet">🧩 SOLVE ALL SHARED</button>
       <button id="in-add" class="primary" style="display:none;">＋ ADD SELECTED TO DRAFT</button>
     </div>
     <div id="intake-review"></div>
@@ -286,7 +315,6 @@ const ALIASES={
   type:"TYPE",at:"ANIME_TYPE",sid:"SIMKL_ID",im:"IMDB",tm:"TMDB",ki:"KITSU",
   al:"ANILIST",tv:"TVDB",tvs:"TVDB_SLUG",tve:"TVDB_EP_ID",mal:"IMDB_MAL"
 };
-
 const RAW_SAFE=new Set([
   'TITLE_SLUG','TITLE_UNDERSCORE','TITLE_PLUS','TITLE_ROMANJI_SLUG','TITLE_ROMANJI_PLUS',
   'EP_TITLE_SLUG','EP_TITLE_UNDERSCORE','EP_TITLE_PLUS',
@@ -316,14 +344,12 @@ function expandParams(p){
   else if(t==='tv'){p.TYPES||='shows';p.TYPE_SHOW||='show';p.TYPE_SHOWS||='shows';p.TYPE_SERIES_MOVIE||='series';p.TYPE_SERIES_MOVIES||='series';p.TYPE_TV||='tv';p.TYPE_SERIES||='series';}
   return p;
 }
-
 function getType(p){
   const t=(p.TYPE||'').toLowerCase();
   if(t==='anime')return'anime';
   if(t==='movie')return'movie';
   return'tv';
 }
-
 function resolveUrl(tmpl,params){
   const type=getType(params);
   return tmpl.replace(/\{([^}]+)\}/g,(_,rawKey)=>{
@@ -351,6 +377,7 @@ function resolveUrl(tmpl,params){
     return RAW_SAFE.has(key)?val:encodeURIComponent(val);
   });
 }
+const resolveTok=(raw,P)=>resolveUrl('{'+raw+'}',P);
 
 function pickTemplate(u,type){
   if(typeof u==='string')return u||null;
@@ -388,7 +415,7 @@ function esc(s){
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-/* ═══════════ URL → TEMPLATE INFERENCE ═══════════ */
+/* ═══════════ PER-TYPE INFERENCE ═══════════ */
 
 function typeToken(v,T){
   v=v.toLowerCase();
@@ -425,7 +452,6 @@ function bareSE(pathStr,T,P){
   for(const [r,tok] of assign)out=out.slice(0,r.i)+tok+out.slice(r.i+r.v.length);
   return out;
 }
-
 function inferTemplate(rawUrl,P,T){
   if(!rawUrl||!P)return null;
   const url=rawUrl.trim();
@@ -461,7 +487,6 @@ function inferTemplate(rawUrl,P,T){
   const queryPart=qi>=0?rest.slice(qi):'';
   return origin+bareSE(pathPart,T,P)+queryPart;
 }
-
 function inferBest(url){
   const cands=[['tv',expanded.tv],['anime',expanded.anime],['movie',expanded.movie]].filter(x=>x[1]);
   let best=null;
@@ -474,13 +499,171 @@ function inferBest(url){
   }
   return best;
 }
-
 function inferStatus(tpl,orig,P){
   if(!P)return{cls:'warn',txt:'⚠ no signal loaded for this type'};
   const r=resolveUrl(tpl,P),tokens=(tpl.match(/\{/g)||[]).length;
   if(r===orig&&tokens>0)return{cls:'ok',txt:'✓ EXACT — round-trip verified'};
   if(r===orig)return{cls:'warn',txt:'⚠ NO TOKENS — wrong test media?'};
   return{cls:'warn',txt:'⚠ CHECK — resolves differently'};
+}
+
+/* ═══════════ UNIFIED SOLVER — one template satisfying 2–3 real URLs ═══════════ */
+
+const ID_KEYS=new Set(['TMDB','IMDB','ANILIST','IMDB_MAL','KITSU','TVDB','TVDB_SLUG','TVDB_EP_ID','SIMKL_ID']);
+const EP_KEYS=new Set(['NEXT_E','NEXT_EE','NEXT_E01','E','EE','E01','EPISODE1','EPISODE_DASH']);
+const SE_KEYS=new Set(['NEXT_S','NEXT_SS','NEXT_S01','S','SS','S01','SEASON1','SEASON_DASH']);
+const TYPE_SHORTHANDS=['TYPE','TYPE_TV','TYPE_SHOW','TYPE_SHOWS','TYPE_SERIES','TYPE_SERIES_MOVIE','TYPE_SERIES_MOVIES','TYPES'];
+const CANDIDATES={
+  season:['NEXT_S','NEXT_SS','NEXT_S01','S','SS','S01','SEASON1'],
+  episode:['NEXT_E','NEXT_EE','NEXT_E01','E','EE','E01','EPISODE1'],
+  title:['TITLE_SLUG','TITLE_ROMANJI_SLUG','TITLE_UNDERSCORE','TITLE_PLUS','TITLE_ROMANJI_PLUS','TITLE','TITLE_ROMANJI'],
+  year:['YEAR']
+};
+
+function tokKind(raw){
+  const up=raw.toUpperCase();
+  if(up.startsWith('!ID'))return'id';
+  if(up.startsWith('!TYPE'))return'type';
+  if(ID_KEYS.has(up))return'id';
+  if(SE_KEYS.has(up))return'season';
+  if(EP_KEYS.has(up))return'episode';
+  if(up.startsWith('TITLE')||up.startsWith('EP_TITLE'))return'title';
+  if(up==='YEAR')return'year';
+  if(up.startsWith('TYPE')||up==='ANIME_TYPE')return'type';
+  return'other';
+}
+function atomize(tpl){
+  const atoms=[];const re=/\{([^}]+)\}|([^{]+)/g;let m;
+  while((m=re.exec(tpl))!==null){
+    if(m[1]!==undefined){
+      const raw=m[1].trim();
+      atoms.push({t:'tok',raw,kind:tokKind(raw),param:raw.toUpperCase()});
+    }else{
+      for(const ch of m[2])atoms.push({t:'lit',c:ch});
+    }
+  }
+  return atoms;
+}
+function sameAtom(a,b){
+  if(!a||!b||a.t!==b.t)return false;
+  return a.t==='lit'?a.c===b.c:a.kind===b.kind;
+}
+function alignAtoms(A,B){
+  const n=A.length,m=B.length;
+  const dp=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)
+    dp[i][j]=sameAtom(A[i],B[j])?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  const map=new Array(n).fill(-1);const used=new Set();
+  let i=0,j=0;
+  while(i<n&&j<m){
+    if(sameAtom(A[i],B[j])){map[i]=j;used.add(j);i++;j++;}
+    else if(dp[i+1][j]>=dp[i][j+1])i++;
+    else j++;
+  }
+  return{map,insertions:m-used.size};
+}
+function typeMapString(map){
+  return '{!TYPE '+['TV','ANIME','MOVIE'].filter(k=>map[k]!==undefined)
+    .map(k=>`${k}='${map[k]}'`).join(' ')+'}';
+}
+function idMapString(map){
+  return '{!ID '+['TV','ANIME','MOVIE'].filter(k=>map[k]!==undefined)
+    .map(k=>`${k}='${map[k]}'`).join(' ')+'}';
+}
+const KEY_OF={tv:'TV',anime:'ANIME',movie:'MOVIE'};
+
+function solveUnified(entries){
+  if(entries.length<2)return{ok:false,reason:'needs at least 2 real URLs'};
+  const origins=entries.map(e=>(e.url.match(/^(https?:\/\/[^\/?#]+)/i)||[])[1]||'');
+  if(!origins[0]||new Set(origins.map(o=>o.toLowerCase())).size!==1)
+    return{ok:false,reason:'the URLs are on different domains — per-type layouts kept'};
+  const origin=origins[0];
+  const sets=entries.map(e=>atomize(e.tpl.slice(origin.length)));
+  let refIdx=0;sets.forEach((a,i)=>{if(a.length>sets[refIdx].length)refIdx=i;});
+  const ref=sets[refIdx];
+  const maps=entries.map((e,i)=>i===refIdx?ref.map((_,k)=>k):null);
+  for(let i=0;i<entries.length;i++){
+    if(i===refIdx)continue;
+    const al=alignAtoms(ref,sets[i]);
+    if(al.insertions>0)
+      return{ok:false,reason:`${entries[i].T.toUpperCase()} has extra URL structure the others lack — per-type layouts kept`};
+    maps[i]=al.map;
+  }
+  const at=(i,k)=>{const j=maps[i][k];return j>=0?sets[i][j]:null;};
+  const stray=new Set();
+  const out=[];
+  let litBuf=[];
+  const flushLit=()=>{
+    if(!litBuf.length)return;
+    const per=entries.map((e,i)=>{
+      let s='',any=false;
+      litBuf.forEach(chars=>{const c=chars[i];if(c!==null&&c!==undefined){s+=c;any=true;}});
+      return any?s:null;
+    });
+    const present=per.filter(v=>v!==null);
+    if(per.every(v=>v!==null)&&new Set(per).size===1)out.push(per[0]);
+    else{
+      const map={};
+      entries.forEach((e,i)=>{map[KEY_OF[e.T]]=per[i]===null?'':per[i];});
+      entries.forEach((e,i)=>{if(per[i]===null)stray.add(e.T);});
+      out.push(typeMapString(map));
+    }
+    litBuf=[];
+  };
+  for(let k=0;k<ref.length;k++){
+    const a0=ref[k];
+    if(a0.t==='lit'){
+      litBuf.push(entries.map((e,i)=>{const a=at(i,k);return a&&a.t==='lit'?a.c:null;}));
+      continue;
+    }
+    flushLit();
+    const presentIdx=entries.map((e,i)=>at(i,k)?i:-1).filter(i=>i>=0);
+    if(!presentIdx.length)continue;
+    entries.forEach((e,i)=>{if(!at(i,k))stray.add(e.T);});
+    const kind=a0.kind;
+    if(kind==='id'){
+      const params=presentIdx.map(i=>at(i,k).param);
+      if(new Set(params).size===1&&presentIdx.length===entries.length)out.push('{'+params[0]+'}');
+      else{
+        const map={};
+        entries.forEach((e,i)=>{const a=at(i,k);if(a)map[KEY_OF[e.T]]=a.param.toLowerCase();});
+        out.push(idMapString(map));
+      }
+      continue;
+    }
+    if(kind==='type'){
+      const map={};
+      entries.forEach((e,i)=>{
+        const a=at(i,k);
+        map[KEY_OF[e.T]]=a?resolveTok(a.raw,entries[i].P):'';
+      });
+      let chosen=null;
+      for(const sh of TYPE_SHORTHANDS){
+        if(presentIdx.every(i=>resolveTok(sh,entries[i].P)===map[KEY_OF[entries[i].T]])){chosen='{'+sh+'}';break;}
+      }
+      out.push(chosen||typeMapString(map));
+      continue;
+    }
+    const cands=CANDIDATES[kind]||[a0.raw];
+    let pick=null;
+    for(const c of cands){
+      if(presentIdx.every(i=>resolveTok(c,entries[i].P)===resolveTok(at(i,k).raw,entries[i].P))){pick='{'+c+'}';break;}
+    }
+    if(!pick)return{ok:false,reason:`the ${kind} value cannot be expressed by one token across all supplied types — per-type layouts kept`};
+    out.push(pick);
+  }
+  flushLit();
+  const tpl=origin+out.join('');
+  const checks=entries.map(e=>{
+    const got=resolveUrl(tpl,e.P);
+    return{T:e.T,ok:got===e.url.trim(),got,want:e.url.trim()};
+  });
+  const ok=checks.every(c=>c.ok);
+  return{
+    ok,tpl,checks,refType:entries[refIdx].T,
+    stray:[...stray],
+    reason:ok?'':'no single template reproduces every supplied URL — per-type layouts kept'
+  };
 }
 
 /* ═══════════ TIER CLASSIFIER ═══════════ */
@@ -494,10 +677,6 @@ const TIER_LABELS=[
   'TITLE PAGE — title-only page (unreliable)',
   'SEARCH — search page, pick result manually'
 ];
-const ID_KEYS=new Set(['TMDB','IMDB','ANILIST','IMDB_MAL','KITSU','TVDB','TVDB_SLUG','TVDB_EP_ID','SIMKL_ID']);
-const EP_KEYS=new Set(['NEXT_E','NEXT_EE','NEXT_E01','E','EE','E01','EPISODE1','EPISODE_DASH']);
-const SE_KEYS=new Set(['NEXT_S','NEXT_SS','NEXT_S01','S','SS','S01','SEASON1','SEASON_DASH']);
-
 function tmplTokens(t){
   const keys=[];const re=/\{([^}]+)\}/g;let m;
   while((m=re.exec(t))!==null){
@@ -693,9 +872,8 @@ function openEditor(entry){
       single:multi?'':entry.url,
       multi:{tv:'',anime:'',movie:'',default:''},
       orig:{tv:'',anime:'',movie:'',default:'',single:''},
-      singleType:null,
-      backups:(entry.backups||[]).join('\n'),
-      quickType:'auto',quickUrl:''
+      singleType:null,backups:(entry.backups||[]).join('\n'),
+      quickType:'auto',quickUrl:'',solver:null
     };
     if(multi)['tv','anime','movie','default'].forEach(k=>{if(typeof entry.url[k]==='string')ed.multi[k]=entry.url[k];});
     state.editing=entry.uid;
@@ -704,7 +882,7 @@ function openEditor(entry){
       uid:'NEW',name:'',tags:[],malsync:false,tier:null,mode:'single',
       single:'',multi:{tv:'',anime:'',movie:'',default:''},
       orig:{tv:'',anime:'',movie:'',default:'',single:''},
-      singleType:null,backups:'',quickType:'auto',quickUrl:''
+      singleType:null,backups:'',quickType:'auto',quickUrl:'',solver:null
     };
     state.editing='NEW';
   }
@@ -715,10 +893,7 @@ function edShown(){
   ['tv','anime','movie'].forEach(T=>{if(!w.includes(T)&&ed.multi[T]&&ed.multi[T].trim())w.push(T);});
   return ['tv','anime','movie'].filter(T=>w.includes(T));
 }
-function edEnsureTag(T){
-  const tag=TAG_OF[T];
-  if(!ed.tags.includes(tag))ed.tags.push(tag);
-}
+function edEnsureTag(T){const tag=TAG_OF[T];if(!ed.tags.includes(tag))ed.tags.push(tag);}
 function edStatus(tk){
   const tpl=tk==='single'?ed.single:ed.multi[tk];
   if(!tpl||!tpl.trim())return{cls:'none',txt:'— empty'};
@@ -737,11 +912,61 @@ function edCoverageHtml(){
   const w=edWanted();
   if(!w.length)return '<b>COVERAGE:</b> no types tagged yet — tick anime / movies / series above';
   const parts=w.map(T=>{
-    const has=ed.mode==='single'?!!ed.single.trim():!!(ed.multi[T]||'').trim();
+    const has=ed.mode==='single'?!!ed.single.trim():!!(ed.multi[T]||'').trim()||!!(ed.multi.default||'').trim();
     return `${T.toUpperCase()} <span class="${has?'cov-ok':'cov-miss'}">${has?'✓ layout':'— MISSING (card hidden)'}</span>`;
   });
   if(ed.mode==='multi'&&(ed.multi.default||'').trim())parts.push('DEFAULT <span class="cov-ok">✓ fallback</span>');
   return `<b>COVERAGE:</b> ${parts.join(' · ')}`;
+}
+function edSolverEntries(){
+  return edWanted()
+    .filter(T=>expanded[T]&&(ed.orig[T]||'').trim()&&/^https?:\/\//i.test((ed.orig[T]||'').trim()))
+    .map(T=>{
+      const url=ed.orig[T].trim();
+      const tpl=(ed.multi[T]||'').trim()||inferTemplate(url,expanded[T],T)||url;
+      return{T,url,tpl,P:expanded[T]};
+    });
+}
+
+/* ═══════════ SOLVER PANEL ═══════════ */
+
+function solverPanelHtml(res,ctx,gi){
+  const idAttr=ctx==='ed'?'data-scope="ed"':`data-scope="in" data-gi="${gi}"`;
+  if(!res)return '';
+  if(!res.ok){
+    return `
+    <div class="solver">
+      <div class="solver-head"><span class="solver-title">🧩 UNIFIED SOLVER</span><span class="solver-badge sb-no">NO SHARED TEMPLATE</span></div>
+      <div class="solver-note">${esc(res.reason||'could not unify')}</div>
+      <div class="solver-note">Per-type layouts below stay in use — each is verified against its own URL, so nothing is lost.</div>
+    </div>`;
+  }
+  const checks=res.checks.map(c=>`<span class="${c.ok?'sc-ok':'sc-bad'}">${c.T.toUpperCase()} ${c.ok?'✓ EXACT':'✗ MISMATCH'}</span>`).join('');
+  const diffs=res.checks.filter(c=>!c.ok).map(c=>
+    `<div class="solver-diff">${c.T.toUpperCase()} wants: ${esc(c.want)}<br>${c.T.toUpperCase()} gets&nbsp;: ${esc(c.got)}</div>`).join('');
+  const stray=res.stray&&res.stray.length
+    ? `<div class="solver-note"><b>Stray elements handled:</b> ${res.stray.map(s=>s.toUpperCase()).join(', ')} omit${res.stray.length>1?'':'s'} parts the others carry (typically season / episode on movies). Those tokens resolve to empty there — that is expected and still counts as an exact round-trip.</div>`
+    : '';
+  const actions=ctx==='ed'
+    ? `<div class="solver-actions">
+         <button data-act="apply-unified" class="violet">✓ APPLY SHARED TEMPLATE</button>
+         <button data-act="dismiss-solver">KEEP PER-TYPE</button>
+       </div>`
+    : `<div class="choice">
+         <label><input type="radio" name="uni-${gi}" class="in-use-uni" data-gi="${gi}" ${res.useUnified?'checked':''}> USE SHARED TEMPLATE</label>
+         <label><input type="radio" name="uni-${gi}" class="in-use-per" data-gi="${gi}" ${res.useUnified?'':'checked'}> USE PER-TYPE LAYOUTS</label>
+       </div>`;
+  return `
+  <div class="solver" ${idAttr}>
+    <div class="solver-head">
+      <span class="solver-title">🧩 UNIFIED SOLVER</span>
+      <span class="solver-badge ${res.checks.every(c=>c.ok)?'sb-ok':'sb-no'}">${res.checks.every(c=>c.ok)?'SATISFIES ALL SUPPLIED URLS':'PARTIAL'}</span>
+      <span class="in-domain">reference: ${esc(res.refType.toUpperCase())}</span>
+    </div>
+    <div class="solver-code">${esc(res.tpl)}</div>
+    <div class="solver-checks">${checks}</div>
+    ${diffs}${stray}${actions}
+  </div>`;
 }
 
 /* ═══════════ RENDER ═══════════ */
@@ -752,10 +977,8 @@ function tierBadgeHtml(e){
   const suffix=typeof e.tier==='number'?' · MANUAL OVERRIDE':(e.malsync?' · MALSYNC FLAG':' · auto-detected');
   return `<span class="tier-badge t${n}" title="${esc(label+suffix)}">T${n}</span>`;
 }
-
 function edTypeRowHtml(T){
-  const tpl=ed.multi[T]||'',st=edStatus(T),need=!tpl.trim();
-  const sig=expanded[T];
+  const tpl=ed.multi[T]||'',st=edStatus(T),need=!tpl.trim(),sig=expanded[T];
   return `
   <div class="ed-type ${need?'need':''}">
     <div class="ed-type-head">
@@ -765,20 +988,20 @@ function edTypeRowHtml(T){
     </div>
     <div class="ed-real">
       <input type="text" class="ed-real-url" data-tk="${T}" value="${esc(ed.orig[T]||'')}" placeholder="Paste the REAL ${T} URL from the site (viewing your ${T} test media)">
-      <button data-act="infer-type" data-tk="${T}" ${sig?'':'disabled'} title="${sig?'Infer this type from the real URL':'Load this type signal first'}">⚡ INFER</button>
+      <button data-act="infer-type" data-tk="${T}" ${sig?'':'disabled'} title="${sig?'Infer this type from its real URL':'Load this type signal first'}">⚡ INFER</button>
     </div>
     <textarea id="ed-url-${T}" data-tk="${T}" placeholder="${T==='anime'?'https://site.cc/anime/watch/{TITLE_SLUG}-{ANILIST}?ep={NEXT_E}':T==='tv'?'https://site.cc/watch/{TITLE_SLUG}-{TMDB}?type=tv&season={NEXT_S}&episode={NEXT_E}':'https://site.cc/watch/{TITLE_SLUG}-{TMDB}?type=movie'}">${esc(tpl)}</textarea>
   </div>`;
 }
-
 function editorHtml(){
   const tierOpts=['<option value="">AUTO</option>']
     .concat(TIER_LABELS.map((l,i)=>`<option value="${i}" ${ed.tier===i?'selected':''}>T${i} · ${esc(l.split(' — ')[0])}</option>`)).join('');
   const singleSt=edStatus('single');
   const rows=ed.mode==='multi'?edShown().map(edTypeRowHtml).join(''):'';
+  const solveCount=edSolverEntries().length;
   return `
   <div class="editor" id="editor">
-    <div class="panel-label">// ${ed.uid==='NEW'?'ADD NEW SITE':'EDIT SITE'} — tick the types this site supports, then paste each type's REAL URL to infer + verify its layout</div>
+    <div class="panel-label">// ${ed.uid==='NEW'?'ADD NEW SITE':'EDIT SITE'} — tick the types this site supports, paste each type's REAL URL, then SOLVE for one shared template</div>
     <div class="ed-grid">
       <input type="text" id="ed-name" placeholder="Display name" value="${esc(ed.name)}">
       <div class="ed-tags">
@@ -804,7 +1027,9 @@ function editorHtml(){
       <div class="ed-mode">
         <button data-act="mode-single" class="${ed.mode==='single'?'on':''}">SINGLE LAYOUT</button>
         <button data-act="mode-multi" class="${ed.mode==='multi'?'on':''}">PER-TYPE LAYOUTS</button>
+        <button data-act="solve" class="violet" ${solveCount>=2?'':'disabled'} title="${solveCount>=2?'Find one template satisfying all supplied URLs':'Paste real URLs for at least 2 tagged types first'}">🧩 SOLVE SHARED (${solveCount})</button>
       </div>
+      ${ed.solver?solverPanelHtml(ed.solver,'ed'):''}
       ${ed.mode==='single'?`
       <div class="ed-type">
         <div class="ed-type-head">
@@ -832,7 +1057,6 @@ function editorHtml(){
     </div>
   </div>`;
 }
-
 function rowHtml(e){
   const ghost=e.status==='dead',st=s=>e.status===s?'on':'';
   const bc=(e.backups||[]).length,open=expandedRows.has(e.uid);
@@ -843,7 +1067,7 @@ function rowHtml(e){
     <div class="info">
       <div class="name">${esc(e.name)}
         ${e.isNew?'<span class="mini">NEW</span>':''}${e.edited?'<span class="mini">EDITED</span>':''}
-        ${isMulti(e.url)?`<span class="mini" title="Per-type layouts: ${esc(Object.keys(e.url).join(' / '))}">⧉ MULTI</span>`:''}
+        ${isMulti(e.url)?`<span class="mini" title="Per-type layouts: ${esc(Object.keys(e.url).join(' / '))}">⧉ MULTI</span>`:'<span class="mini uni" title="One shared template for all its types">◈ SHARED</span>'}
         ${e.opened&&!e.status?'<span class="opened-dot" title="opened but not marked yet">●</span>':''}
       </div>
       <div class="domain">${esc(primaryDomain(e.url))}</div>
@@ -870,7 +1094,6 @@ function rowHtml(e){
   if(bc&&open)html+=backupRowsHtml(e);
   return html;
 }
-
 function backupRowsHtml(e){
   return e.backups.map((b,i)=>`
   <div class="row backup-sub" data-uid="${e.uid}">
@@ -889,7 +1112,6 @@ function backupRowsHtml(e){
     </div>
   </div>`).join('');
 }
-
 function render(){
   ['movie','tv','anime'].forEach(k=>{
     document.getElementById('sum-'+k).textContent=
@@ -907,13 +1129,10 @@ function render(){
   if(state.editing&&ed)html+=editorHtml();
   const vis=visible();
   if(!vis.length&&!html)html+='<div class="empty">// NO ENTRIES MATCH</div>';
-  for(const e of vis){
-    html+=(state.editing===e.uid&&ed)?'':rowHtml(e);
-  }
+  for(const e of vis)html+=(state.editing===e.uid&&ed)?'':rowHtml(e);
   list.innerHTML=html;
   if(state.editing&&ed)updatePreview();
 }
-
 function updatePreview(){
   const prev=document.getElementById('ed-prev');
   if(!prev||!ed)return;
@@ -935,7 +1154,6 @@ function updatePreview(){
   if(tierParts.length)lines.push(`<b>AUTO TIER:</b> ${tierParts.join(' · ')}${ed.malsync?' · ◈ MALSYNC → T0':''}${typeof ed.tier==='number'?` · OVERRIDE T${ed.tier}`:''}`);
   prev.innerHTML=lines.join('<br>');
 }
-
 function refreshEdStatus(tk){
   if(!ed)return;
   const st=edStatus(tk);
@@ -973,28 +1191,25 @@ function move(uid,dir){
   save();render();
   document.getElementById('row-'+uid)?.scrollIntoView({block:'nearest'});
 }
-
 function doInferType(tk){
   const orig=(ed.orig[tk]||'').trim();
   if(!/^https?:\/\//i.test(orig)){toast('paste the real URL into that row first');return;}
   if(tk==='single'){
     const best=inferBest(orig);
     if(!best){toast('⚠ load at least one test signal first');return;}
-    ed.single=best.tpl;ed.singleType=best.T;
+    ed.single=best.tpl;ed.singleType=best.T;ed.solver=null;
     render();
     toast(best.exact?`⚡ shared layout inferred from ${best.T} — round-trip EXACT`:`⚠ inferred from ${best.T} — check the preview`);
     return;
   }
   const P=expanded[tk];
   if(!P){toast(`⚠ load the ${tk} test signal first`);return;}
-  const tpl=inferTemplate(orig,P,tk);
-  ed.multi[tk]=tpl||orig;
-  edEnsureTag(tk);
+  ed.multi[tk]=inferTemplate(orig,P,tk)||orig;
+  edEnsureTag(tk);ed.solver=null;
   render();
   const st=inferStatus(ed.multi[tk],orig,P);
   toast(st.cls==='ok'?`⚡ ${tk.toUpperCase()} layout inferred — round-trip EXACT`:`⚠ ${tk.toUpperCase()} inferred — ${st.txt}`);
 }
-
 function doInferQuick(){
   const url=(ed.quickUrl||'').trim();
   if(!/^https?:\/\//i.test(url)){toast('paste a real URL into QUICK INFER first');return;}
@@ -1007,19 +1222,36 @@ function doInferQuick(){
   const P=expanded[T];
   if(!P){toast(`⚠ load the ${T} test signal first`);return;}
   const tpl=inferTemplate(url,P,T)||url;
-  if(ed.mode==='single'){
-    ed.single=tpl;ed.singleType=T;ed.orig.single=url;
-  }else{
-    ed.multi[T]=tpl;ed.orig[T]=url;edEnsureTag(T);
-  }
+  if(ed.mode==='single'){ed.single=tpl;ed.singleType=T;ed.orig.single=url;}
+  else{ed.multi[T]=tpl;ed.orig[T]=url;edEnsureTag(T);}
+  ed.solver=null;
   render();
   const st=inferStatus(tpl,url,P);
   toast(st.cls==='ok'?`⚡ routed to ${T.toUpperCase()} — round-trip EXACT`:`⚠ routed to ${T.toUpperCase()} — ${st.txt}`);
 }
-
+function doSolveEditor(){
+  const entries=edSolverEntries();
+  if(entries.length<2){toast('paste real URLs for at least 2 tagged types first');return;}
+  entries.forEach(e=>{if(!ed.multi[e.T])ed.multi[e.T]=e.tpl;});
+  const res=solveUnified(entries);
+  ed.solver=res;
+  render();
+  document.querySelector('.solver')?.scrollIntoView({block:'center',behavior:'smooth'});
+  toast(res.ok?`🧩 one shared template satisfies all ${entries.length} URLs`:`🧩 ${res.reason}`);
+}
+function applyUnified(){
+  if(!ed||!ed.solver||!ed.solver.ok)return;
+  const res=ed.solver;
+  ed.mode='single';
+  ed.single=res.tpl;
+  ed.singleType=res.refType;
+  ed.orig.single=(ed.orig[res.refType]||'').trim();
+  ed.solver=null;
+  render();
+  toast('✓ shared template applied — verified against every supplied URL');
+}
 function saveEditor(){
-  const url=edUrlValue();
-  const name=(ed.name||'').trim();
+  const url=edUrlValue(),name=(ed.name||'').trim();
   const backups=(ed.backups||'').split('\n').map(s=>s.trim()).filter(Boolean);
   if(!name||!url){toast('⚠ a name and at least one URL layout are required');return;}
   if(!ed.tags.length){toast('⚠ tick at least one type (anime / movies / series)');return;}
@@ -1037,7 +1269,6 @@ function saveEditor(){
   save();render();flashRow(uid);
   toast(missing.length?`saved — ⚠ no layout for ${missing.join(', ')} (card hidden there)`:'saved to draft — remember to EXPORT when done');
 }
-
 function autoRank(){
   const order=['anime','movies','series','ms','generalist'],out=[];
   for(const sec of order){
@@ -1060,6 +1291,21 @@ function domainKnown(d){
     return ds.includes(d);
   });
 }
+function groupEntries(g){
+  return TYPE_ORDER.filter(T=>g.want.includes(T)&&expanded[T]&&g.types[T]&&(g.types[T].orig||'').trim()&&/^https?:\/\//i.test(g.types[T].orig.trim()))
+    .map(T=>{
+      const url=g.types[T].orig.trim();
+      const tpl=(g.types[T].tpl||'').trim()||inferTemplate(url,expanded[T],T)||url;
+      return{T,url,tpl,P:expanded[T]};
+    });
+}
+function solveGroup(g){
+  const entries=groupEntries(g);
+  if(entries.length<2){g.solver=null;return;}
+  const res=solveUnified(entries);
+  res.useUnified=res.ok;
+  g.solver=res;
+}
 function runIntake(){
   const cols=[['movie','in-movie'],['tv','in-tv'],['anime','in-anime']],groups={};
   for(const [T,id] of cols){
@@ -1070,7 +1316,7 @@ function runIntake(){
       if(pi>0){name=line.slice(0,pi).trim();url=line.slice(pi+1).trim();}
       if(!/^https?:\/\//i.test(url))return;
       const d=getDomain(url);
-      if(!groups[d]){const dup=domainKnown(d);groups[d]={domain:d,name:prettyName(d),types:{},want:[],pick:!dup,dup};}
+      if(!groups[d]){const dup=domainKnown(d);groups[d]={domain:d,name:prettyName(d),types:{},want:[],pick:!dup,dup,solver:null};}
       if(name)groups[d].name=name;
       const tpl=P?inferTemplate(url,P,T):null;
       groups[d].types[T]={orig:url,tpl:tpl||url};
@@ -1078,8 +1324,17 @@ function runIntake(){
     });
   }
   intake=Object.values(groups);
+  intake.forEach(solveGroup);
   renderIntake();
-  toast(intake.length?`⚡ ${intake.length} site(s) inferred — tick every supported type, review, then ADD`:'nothing to infer — paste URLs first');
+  const solved=intake.filter(g=>g.solver&&g.solver.ok).length;
+  toast(intake.length?`⚡ ${intake.length} site(s) inferred · 🧩 ${solved} solved into one shared template`:'nothing to infer — paste URLs first');
+}
+function solveAllIntake(){
+  syncIntake();
+  intake.forEach(solveGroup);
+  renderIntake();
+  const solved=intake.filter(g=>g.solver&&g.solver.ok).length;
+  toast(`🧩 solved ${solved} of ${intake.length} site(s) into one shared template`);
 }
 function intakeRowHtml(g,gi,T){
   const d=g.types[T];
@@ -1109,16 +1364,20 @@ function renderIntake(){
   box.innerHTML=intake.map((g,gi)=>{
     const wants=TYPE_ORDER.map(T=>`<label><input type="checkbox" class="in-want" data-gi="${gi}" data-tk="${T}" ${g.want.includes(T)?'checked':''}> ${T}</label>`).join('');
     const rows=TYPE_ORDER.filter(T=>g.want.includes(T)).map(T=>intakeRowHtml(g,gi,T)).join('');
+    const usable=g.solver&&g.solver.ok&&g.solver.useUnified;
     return `
     <div class="in-group" data-gi="${gi}">
       <div class="in-head">
         <input type="checkbox" class="in-pick" data-gi="${gi}" ${g.pick?'checked':''}>
         <input type="text" class="in-name" data-gi="${gi}" value="${esc(g.name)}">
         <span class="in-domain">${esc(g.domain)}</span>
+        ${usable?'<span class="mini uni">◈ SHARED</span>':''}
         ${g.dup?'<span class="in-dup">ALREADY IN MATRIX</span>':''}
+        <button class="in-solve violet" data-gi="${gi}">🧩 SOLVE</button>
       </div>
       <div class="in-wants">${wants}</div>
-      ${rows}
+      ${g.solver?solverPanelHtml(g.solver,'in',gi):''}
+      ${usable?'':rows}
     </div>`;
   }).join('');
 }
@@ -1137,9 +1396,20 @@ function syncIntake(){
 }
 function addIntake(){
   syncIntake();
-  let added=0,skipped=0;
+  let added=0,skipped=0,shared=0;
   intake.forEach(g=>{
     if(!g.pick)return;
+    const wanted=g.want.filter(T=>g.types[T]);
+    if(g.solver&&g.solver.ok&&g.solver.useUnified){
+      const tags=[];
+      if(wanted.includes('movie'))tags.push('movies');
+      if(wanted.includes('tv'))tags.push('series');
+      if(wanted.includes('anime'))tags.push('anime');
+      if(!tags.length)return;
+      state.entries.push({uid:'e'+(uidSeq++),name:(g.name||'').trim()||prettyName(g.domain),tags,
+        url:g.solver.tpl,backups:[],malsync:false,tier:null,status:null,fromComment:false,isNew:true,edited:false,opened:false});
+      added++;shared++;return;
+    }
     const use=TYPE_ORDER.filter(T=>g.want.includes(T)&&g.types[T]&&g.types[T].tpl&&g.types[T].tpl.trim());
     skipped+=g.want.filter(T=>!use.includes(T)).length;
     if(!use.length)return;
@@ -1157,7 +1427,7 @@ function addIntake(){
   intake=[];renderIntake();
   ['in-movie','in-tv','in-anime'].forEach(id=>document.getElementById(id).value='');
   save();render();
-  toast(`＋ ${added} site(s) added${skipped?` · ${skipped} checked type(s) had no URL and were skipped`:''} — AUTO-RANK then EXPORT`);
+  toast(`＋ ${added} site(s) added · ${shared} shared-template${skipped?` · ${skipped} checked type(s) had no URL, skipped`:''} — AUTO-RANK then EXPORT`);
 }
 
 /* ═══════════ EXPORT ═══════════ */
@@ -1233,6 +1503,9 @@ list.addEventListener('click',ev=>{
   if(act==='cancel'){state.editing=null;ed=null;render();return;}
   if(act==='infer-quick'){doInferQuick();return;}
   if(act==='infer-type'){doInferType(btn.dataset.tk);return;}
+  if(act==='solve'){doSolveEditor();return;}
+  if(act==='apply-unified'){applyUnified();return;}
+  if(act==='dismiss-solver'){ed.solver=null;render();return;}
   if(act==='mode-single'||act==='mode-multi'){
     const newMode=act==='mode-single'?'single':'multi';
     if(!ed||ed.mode===newMode)return;
@@ -1320,7 +1593,6 @@ list.addEventListener('input',ev=>{
     refreshEdStatus(k);
   }
 });
-
 list.addEventListener('change',ev=>{
   if(!ed)return;
   const t=ev.target;
@@ -1328,7 +1600,7 @@ list.addEventListener('change',ev=>{
     const tag=t.id.slice(3);
     if(t.checked){if(!ed.tags.includes(tag))ed.tags.push(tag);}
     else ed.tags=ed.tags.filter(x=>x!==tag);
-    render();return;
+    ed.solver=null;render();return;
   }
   if(t.id==='ed-malsync'){ed.malsync=t.checked;updatePreview();return;}
   if(t.id==='ed-tier'){ed.tier=t.value===''?null:parseInt(t.value,10);updatePreview();return;}
@@ -1366,12 +1638,29 @@ list.addEventListener('dragend',()=>{
 const review=document.getElementById('intake-review');
 document.getElementById('btn-intake').addEventListener('click',()=>document.getElementById('intake').classList.toggle('show'));
 document.getElementById('in-run').addEventListener('click',runIntake);
+document.getElementById('in-solve').addEventListener('click',solveAllIntake);
 document.getElementById('in-add').addEventListener('click',addIntake);
 review.addEventListener('change',ev=>{
-  if(!ev.target.closest('.in-want'))return;
-  syncIntake();renderIntake();
+  const gi=ev.target.dataset.gi;
+  if(ev.target.closest('.in-want')){syncIntake();intake.forEach(solveGroup);renderIntake();return;}
+  if(ev.target.classList.contains('in-use-uni')||ev.target.classList.contains('in-use-per')){
+    syncIntake();
+    const g=intake[parseInt(gi,10)];
+    if(g&&g.solver){g.solver.useUnified=ev.target.classList.contains('in-use-uni');renderIntake();}
+  }
 });
 review.addEventListener('click',ev=>{
+  const solveBtn=ev.target.closest('.in-solve');
+  if(solveBtn){
+    syncIntake();
+    const g=intake[parseInt(solveBtn.dataset.gi,10)];
+    if(!g)return;
+    solveGroup(g);
+    if(!g.solver){toast('paste real URLs for at least 2 types on this site first');return;}
+    renderIntake();
+    toast(g.solver.ok?'🧩 one shared template satisfies every supplied URL':`🧩 ${g.solver.reason}`);
+    return;
+  }
   const b=ev.target.closest('.in-infer');if(!b)return;
   syncIntake();
   const gi=parseInt(b.dataset.gi,10),T=b.dataset.tk,g=intake[gi];
@@ -1381,6 +1670,7 @@ review.addEventListener('click',ev=>{
   const url=(g.types[T]?.orig||'').trim();
   if(!/^https?:\/\//i.test(url)){toast('paste a real URL first');return;}
   g.types[T]={orig:url,tpl:inferTemplate(url,P,T)||url};
+  solveGroup(g);
   renderIntake();
   const st=inferStatus(g.types[T].tpl,url,P);
   toast(st.cls==='ok'?`⚡ ${T} inferred — round-trip EXACT`:`⚠ ${T} inferred — ${st.txt}`);
@@ -1442,7 +1732,7 @@ document.getElementById('sig-save').addEventListener('click',()=>{
   state.signals.tv=document.getElementById('sig-tv').value.trim();
   state.signals.anime=document.getElementById('sig-anime').value.trim();
   expandSignals();save();render();
-  toast('test signals loaded — inference and M / T / A tests are live');
+  toast('test signals loaded — inference, solving and M / T / A tests are live');
 });
 
 /* ═══════════ INIT ═══════════ */
