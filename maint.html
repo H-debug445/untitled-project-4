@@ -27,6 +27,9 @@
     input[type=text],textarea{width:100%;padding:8px 10px;background:rgba(0,18,0,.8);border:1px solid var(--g3);
       color:var(--g5);font-family:inherit;font-size:.78em;outline:none;}
     input[type=text]:focus,textarea:focus{border-color:var(--g5);box-shadow:0 0 8px rgba(0,255,65,.3);}
+    select{background:rgba(0,18,0,.8);border:1px solid var(--g3);color:var(--g5);font-family:inherit;
+      font-size:.85em;padding:4px 6px;outline:none;cursor:pointer;}
+    select:focus{border-color:var(--g5);}
     .sig-sum{font-size:.62em;color:var(--g4);margin-top:4px;min-height:1.2em;letter-spacing:.05em;}
 
     button{background:transparent;border:1px solid var(--g3);color:var(--g4);font-family:inherit;
@@ -64,6 +67,16 @@
     .mini{font-size:.6em;border:1px solid var(--cyan);color:var(--cyan);padding:1px 4px;vertical-align:middle;}
     .opened-dot{color:var(--cyan);font-size:.7em;}
 
+    .tier-badge{font-size:.6em;border:1px solid;padding:2px 6px;letter-spacing:.1em;flex-shrink:0;cursor:help;}
+    .t0{color:var(--magenta);border-color:var(--magenta);text-shadow:0 0 6px var(--magenta);}
+    .t1{color:var(--g5);border-color:var(--g5);}
+    .t2{color:var(--g4);border-color:var(--g4);}
+    .t3{color:var(--yellow);border-color:var(--yellow);}
+    .t4{color:var(--g3);border-color:var(--g3);}
+    .t5{color:var(--yellow);border-color:#666600;}
+    .t6{color:var(--red);border-color:#663333;}
+    .t9{color:var(--g2);border-color:var(--g2);}
+
     .tags{display:flex;gap:3px;}
     .tag{font-size:.54em;padding:2px 4px;border:1px solid;letter-spacing:.06em;}
     .tag-anime{border-color:var(--cyan);color:var(--cyan);}
@@ -88,6 +101,8 @@
     .ed-grid{display:grid;gap:8px;}
     .ed-tags{display:flex;gap:14px;font-size:.7em;letter-spacing:.1em;}
     .ed-tags label{display:flex;gap:5px;align-items:center;cursor:pointer;}
+    .ed-rank{display:flex;gap:16px;align-items:center;font-size:.7em;letter-spacing:.1em;flex-wrap:wrap;}
+    .ed-rank label{display:flex;gap:6px;align-items:center;cursor:pointer;}
     .ed-mode{display:flex;gap:6px;}
     .ed-mode button.on{border-color:var(--cyan);color:var(--cyan);background:rgba(0,255,255,.08);}
     .ed-lbl{font-size:.6em;letter-spacing:.2em;color:var(--g3);}
@@ -118,7 +133,7 @@
 <div id="wrap">
 
   <h1>◈ MATRIX MAINTENANCE CONSOLE ◈
-    <small>TEST · MARK · REORDER · EXPORT — sites.js IS REBUILT FOR YOU</small>
+    <small>TEST · MARK · RANK · EXPORT — sites.js IS REBUILT FOR YOU</small>
   </h1>
 
   <div id="banner">
@@ -151,6 +166,7 @@
   <div id="toolbar">
     <input type="text" id="search" placeholder="Search name or domain...">
     <button id="btn-next">NEXT UNCHECKED ▶</button>
+    <button id="btn-rank" class="primary">⚡ AUTO-RANK</button>
     <button id="btn-add" class="primary">+ ADD SITE</button>
     <button id="btn-export" class="primary">⬇ EXPORT sites.js</button>
     <button id="btn-copy">COPY</button>
@@ -289,6 +305,84 @@ function esc(s){
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
+/* ═══════════ TIER CLASSIFIER ═══════════ */
+
+const TIER_LABELS=[
+  'MALSYNC — compatible, tracks playback automatically',
+  'DIRECT S+E — ID link with season & episode (anime: ID + episode)',
+  'DIRECT EP — ID link with episode, no season',
+  'TITLE+EP — episode link built from title (unreliable)',
+  'DETAIL — ID detail page, extra click to play',
+  'TITLE PAGE — title-only page (unreliable)',
+  'SEARCH — search page, pick result manually'
+];
+
+const ID_KEYS=new Set(['TMDB','IMDB','ANILIST','IMDB_MAL','KITSU','TVDB','TVDB_SLUG','TVDB_EP_ID','SIMKL_ID']);
+const EP_KEYS=new Set(['NEXT_E','NEXT_EE','NEXT_E01','E','EE','E01','EPISODE1','EPISODE_DASH']);
+const SE_KEYS=new Set(['NEXT_S','NEXT_SS','NEXT_S01','S','SS','S01','SEASON1','SEASON_DASH']);
+
+function tmplTokens(t){
+  const keys=[];
+  const re=/\{([^}]+)\}/g;let m;
+  while((m=re.exec(t))!==null){
+    const k=m[1].trim();
+    const up=k.toUpperCase();
+    if(up.startsWith('!ID')){
+      const re2=/=\s*["']([A-Za-z0-9_]+)["']/g;let m2;
+      while((m2=re2.exec(k.substring(3)))!==null)keys.push(m2[1].toUpperCase());
+    }else if(!up.startsWith('!TYPE')){
+      keys.push(up);
+    }
+  }
+  return keys;
+}
+
+function tierOfTemplate(t,type){
+  const keys=tmplTokens(t);
+  const hasID=keys.some(k=>ID_KEYS.has(k));
+  const hasEp=keys.some(k=>EP_KEYS.has(k));
+  const hasSe=keys.some(k=>SE_KEYS.has(k));
+  const isSearch=
+    /\/(search|filter|browse|explore|catalog|find)([\/.?#]|$)/i.test(t)||
+    /[?&](q|s|query|keyword|search|searchtext|name)=\{(?:TITLE|EP_TITLE)/i.test(t)||
+    /menu=search/i.test(t);
+  if(isSearch)return 6;
+  if(type==='movie'){
+    const player=/\/(watch|play|player|stream|embed|video)([\/.?#]|$)/i.test(t)||/[?&](play|watch|streaming)=/i.test(t);
+    if(hasID)return player?1:4;
+    return player?3:5;
+  }
+  if(hasEp){
+    if(hasID)return (hasSe||type==='anime')?1:2;
+    return 3;
+  }
+  return hasID?4:5;
+}
+
+function primaryTypeOf(e){
+  const s=sectionOf(e);
+  return s==='anime'?'anime':s==='movies'?'movie':'tv';
+}
+
+function autoTier(e){
+  const pt=primaryTypeOf(e);
+  let t=pickTemplate(e.url,pt),ty=pt;
+  if(!t){
+    for(const k of ['tv','anime','movie']){
+      const c=pickTemplate(e.url,k);
+      if(c){t=c;ty=k;break;}
+    }
+  }
+  if(!t)return 9;
+  return tierOfTemplate(t,ty);
+}
+
+function effTier(e){
+  if(typeof e.tier==='number')return e.tier;
+  if(e.malsync)return 0;
+  return autoTier(e);
+}
+
 /* ═══════════ STATE ═══════════ */
 
 const KEY='wm-maint-draft';
@@ -308,7 +402,11 @@ function loadSession(){
     const d=JSON.parse(localStorage.getItem(KEY));
     if(d&&Array.isArray(d.entries)&&d.entries.length){
       state.entries=d.entries;
-      state.entries.forEach(e=>{if(!Array.isArray(e.backups))e.backups=[];});
+      state.entries.forEach(e=>{
+        if(!Array.isArray(e.backups))e.backups=[];
+        if(typeof e.tier!=='number')e.tier=null;
+        e.malsync=!!e.malsync;
+      });
       state.signals=d.signals||state.signals;
       originalHeader=d.header||null;
       uidSeq=state.entries.length+1;
@@ -349,6 +447,16 @@ function parseSitesBody(body){
   return out;
 }
 
+function entryFromSite(s,uid,commented){
+  return {
+    uid:'e'+(uidSeq++),name:s.name,tags:s.tags,url:s.url,
+    backups:Array.isArray(s.backups)?s.backups:[],
+    malsync:!!s.malsync,
+    tier:(typeof s.tier==='number'?s.tier:null),
+    status:commented?'dead':null,fromComment:commented,isNew:false,edited:false,opened:false
+  };
+}
+
 async function loadFromFile(){
   let entries=[];
   try{
@@ -359,29 +467,17 @@ async function loadFromFile(){
     if(idx>=0){
       originalHeader=raw.slice(0,idx+marker.length);
       const parsed=parseSitesBody(raw.slice(idx+marker.length));
-      entries=parsed.map(p=>({
-        uid:'e'+(uidSeq++),name:p.obj.name,tags:p.obj.tags,url:p.obj.url,
-        backups:Array.isArray(p.obj.backups)?p.obj.backups:[],
-        status:p.commented?'dead':null,fromComment:p.commented,isNew:false,edited:false,opened:false
-      }));
+      entries=parsed.map(p=>entryFromSite(p.obj,0,p.commented));
       /* sanity check against the script-loaded array */
       const activeCount=entries.filter(e=>!e.fromComment).length;
       if(typeof SITES!=='undefined'&&activeCount!==SITES.length){
         const commented=entries.filter(e=>e.fromComment);
-        entries=SITES.map(s=>({
-          uid:'e'+(uidSeq++),name:s.name,tags:s.tags,url:s.url,
-          backups:Array.isArray(s.backups)?s.backups:[],
-          status:null,fromComment:false,isNew:false,edited:false,opened:false
-        })).concat(commented);
+        entries=SITES.map(s=>entryFromSite(s,0,false)).concat(commented);
       }
     }
   }catch(e){}
   if(!entries.length&&typeof SITES!=='undefined'){
-    entries=SITES.map(s=>({
-      uid:'e'+(uidSeq++),name:s.name,tags:s.tags,url:s.url,
-      backups:Array.isArray(s.backups)?s.backups:[],
-      status:null,fromComment:false,isNew:false,edited:false,opened:false
-    }));
+    entries=SITES.map(s=>entryFromSite(s,0,false));
     toast('⚠ Loaded active sites only — open via your host (http) to include commented entries');
   }
   if(!entries.length){
@@ -435,21 +531,35 @@ function visible(){
 
 function tagsHtml(tags){return tags.map(t=>`<span class="tag tag-${esc(t)}">${esc(t)}</span>`).join('');}
 
+function tierBadgeHtml(e){
+  const n=effTier(e);
+  const label=TIER_LABELS[n]||'NO LAYOUT';
+  const suffix=typeof e.tier==='number'?' · MANUAL OVERRIDE':(e.malsync?' · MALSYNC FLAG':' · auto-detected');
+  return `<span class="tier-badge t${n}" title="${esc(label+suffix)}">T${n}</span>`;
+}
+
 function editorHtml(entry){
-  const e=entry||{name:'',tags:[],url:'',backups:[]};
+  const e=entry||{name:'',tags:[],url:'',backups:[],malsync:false,tier:null};
   const multi=isMulti(e.url);
   const mode=state.editorMode;
   const u=multi?e.url:{};
   const single=typeof e.url==='string'?e.url:'';
+  const tierOpts=['<option value="">AUTO</option>']
+    .concat(TIER_LABELS.map((l,i)=>`<option value="${i}" ${e.tier===i?'selected':''}>T${i} · ${esc(l.split(' — ')[0])}</option>`))
+    .join('');
   return `
   <div class="editor" id="editor">
-    <div class="panel-label">// ${entry?'EDIT SITE':'ADD NEW SITE'} — drag the row afterwards to set its rank</div>
+    <div class="panel-label">// ${entry?'EDIT SITE':'ADD NEW SITE'} — drag the row afterwards to fine-tune its rank</div>
     <div class="ed-grid">
       <input type="text" id="ed-name" placeholder="Display name" value="${esc(e.name)}">
       <div class="ed-tags">
         <label><input type="checkbox" id="ed-anime" ${e.tags.includes('anime')?'checked':''}> anime</label>
         <label><input type="checkbox" id="ed-movies" ${e.tags.includes('movies')?'checked':''}> movies</label>
         <label><input type="checkbox" id="ed-series" ${e.tags.includes('series')?'checked':''}> series</label>
+      </div>
+      <div class="ed-rank">
+        <label><input type="checkbox" id="ed-malsync" ${e.malsync?'checked':''}> ◈ MALSync compatible (T0)</label>
+        <label>RANK OVERRIDE <select id="ed-tier">${tierOpts}</select></label>
       </div>
       <div class="ed-mode">
         <button data-act="mode-single" class="${mode==='single'?'on':''}">SINGLE LAYOUT</button>
@@ -465,7 +575,7 @@ function editorHtml(entry){
         <textarea id="ed-url-anime" placeholder="https://site.cc/anime/watch/{TITLE_SLUG}-{ANILIST}?ep={NEXT_E}">${esc(u.anime||'')}</textarea>
         <label class="ed-lbl">MOVIE LAYOUT</label>
         <textarea id="ed-url-movie" placeholder="https://site.cc/watch/{TITLE_SLUG}-{TMDB}?type=movie">${esc(u.movie||'')}</textarea>
-        <label class="ed-lbl">DEFAULT FALLBACK (optional — used for types with no layout above; leave all empty types unsupported)</label>
+        <label class="ed-lbl">DEFAULT FALLBACK (optional — used for types with no layout above)</label>
         <textarea id="ed-url-default" placeholder="optional fallback template">${esc(u.default||'')}</textarea>
       </div>
       <textarea id="ed-backups" placeholder="Backup URL templates — one per line (optional)&#10;https://alt-domain.to/watch/{TYPE_TV}/{TMDB}/{NEXT_S}/{NEXT_E}">${esc((e.backups||[]).join('\n'))}</textarea>
@@ -486,6 +596,7 @@ function rowHtml(e){
   let html=`
   <div class="row ${ghost?'ghost':''}" id="row-${e.uid}" data-uid="${e.uid}">
     <span class="handle" draggable="true" title="Drag to reorder">≡</span>
+    ${tierBadgeHtml(e)}
     <div class="info">
       <div class="name">${esc(e.name)}
         ${e.isNew?'<span class="mini">NEW</span>':''}${e.edited?'<span class="mini">EDITED</span>':''}
@@ -507,7 +618,7 @@ function rowHtml(e){
     </div>
     <div class="ops">
       ${bc?`<button data-act="toggle-backups" title="Show / hide backup domains">${open?'▾':'▸'} ${bc} ALT</button>`:''}
-      <button data-act="edit" title="Edit name / tags / URL layouts / backups">EDIT</button>
+      <button data-act="edit" title="Edit name / tags / rank / URL layouts / backups">EDIT</button>
       <button data-act="up" title="Move up">▲</button>
       <button data-act="down" title="Move down">▼</button>
       <button data-act="del" title="Delete permanently (✗ keeps it commented instead)">🗑</button>
@@ -582,15 +693,18 @@ function updatePreview(){
   const urlVal=currentEditorUrl();
   if(!urlVal){prev.innerHTML='resolved URL preview appears here once you type a template';return;}
   const lines=[];
+  const tierParts=[];
   [['MOVIE',expanded.movie,'movie'],['SERIES',expanded.tv,'tv'],['ANIME',expanded.anime,'anime']].forEach(([lbl,sig,tk])=>{
+    const t=pickTemplate(urlVal,tk);
+    if(t)tierParts.push(`${lbl} T${tierOfTemplate(t,tk)}`);
     if(sig){
-      const t=pickTemplate(urlVal,tk);
       if(!t){lines.push(`<b>${lbl}:</b> (no layout for this type — card will be hidden)`);return;}
       let u=resolveUrl(t,sig);
       if(u.length>140)u=u.slice(0,140)+'…';
       lines.push(`<b>${lbl}:</b> ${esc(u)}`);
     }else lines.push(`<b>${lbl}:</b> (load signal to preview)`);
   });
+  if(tierParts.length)lines.push(`<b>AUTO TIER:</b> ${tierParts.join(' · ')}${document.getElementById('ed-malsync')?.checked?' · ◈ MALSYNC → T0':''}`);
   prev.innerHTML=lines.join('<br>');
 }
 
@@ -632,6 +746,9 @@ function saveEditor(){
   const name=document.getElementById('ed-name').value.trim();
   const url=currentEditorUrl();
   const backups=document.getElementById('ed-backups').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  const malsync=document.getElementById('ed-malsync').checked;
+  const tierSel=document.getElementById('ed-tier').value;
+  const tier=tierSel===''?null:parseInt(tierSel,10);
   const tags=[];
   if(document.getElementById('ed-anime').checked)tags.push('anime');
   if(document.getElementById('ed-movies').checked)tags.push('movies');
@@ -641,15 +758,28 @@ function saveEditor(){
   let uid;
   if(state.editing==='NEW'){
     uid='e'+(uidSeq++);
-    state.entries.push({uid,name,tags,url,backups,status:null,fromComment:false,isNew:true,edited:false,opened:false});
+    state.entries.push({uid,name,tags,url,backups,malsync,tier,status:null,fromComment:false,isNew:true,edited:false,opened:false});
   }else{
     const e=findEntry(state.editing);if(!e)return;
-    e.name=name;e.tags=tags;e.url=url;e.backups=backups;e.edited=true;uid=e.uid;
+    e.name=name;e.tags=tags;e.url=url;e.backups=backups;e.malsync=malsync;e.tier=tier;e.edited=true;uid=e.uid;
   }
   state.editing=null;
   save();render();
   flashRow(uid);
   toast('saved to draft — remember to EXPORT when done');
+}
+
+function autoRank(){
+  const order=['anime','movies','series','ms','generalist'];
+  const out=[];
+  for(const sec of order){
+    const group=state.entries.filter(e=>sectionOf(e)===sec);
+    group.sort((a,b)=>effTier(a)-effTier(b)); /* stable — keeps your order within each tier */
+    out.push(...group);
+  }
+  state.entries=out;
+  save();render();
+  toast('⚡ auto-ranked by tier — drag to fine-tune, then EXPORT');
 }
 
 /* ═══════════ EXPORT ═══════════ */
@@ -682,6 +812,8 @@ function siteText(s,dead){
   if(s.backups&&s.backups.length){
     lines.push(`    backups: [\n${s.backups.map(b=>`      ${q(b)}`).join(',\n')}\n    ]`);
   }
+  if(s.malsync)lines.push('    malsync: true');
+  if(typeof s.tier==='number')lines.push(`    tier: ${s.tier}`);
   const body=lines.join(',\n')+'\n';
   return dead?`  /*{\n${body}  },*/`:`  {\n${body}  },`;
 }
@@ -820,6 +952,9 @@ list.addEventListener('click',ev=>{
 list.addEventListener('input',ev=>{
   if(ev.target.id&&ev.target.id.startsWith('ed-url'))updatePreview();
 });
+list.addEventListener('change',ev=>{
+  if(ev.target.id==='ed-malsync'||ev.target.id==='ed-tier')updatePreview();
+});
 
 /* drag & drop reorder */
 list.addEventListener('dragstart',ev=>{
@@ -867,6 +1002,10 @@ document.getElementById('tabs').addEventListener('click',ev=>{
 document.getElementById('btn-next').addEventListener('click',()=>{
   const next=visible().find(e=>!e.status);
   if(next)flashRow(next.uid);else toast('nothing unchecked in this view');
+});
+document.getElementById('btn-rank').addEventListener('click',()=>{
+  if(!confirm('Auto-rank all sites by tier?\n\nT0 MALSync → T1 S+E → T2 EP → T3 title+EP → T4 detail → T5 title page → T6 search.\nWithin each tier your current order is kept. Overrides and MALSync flags win.'))return;
+  autoRank();
 });
 document.getElementById('btn-add').addEventListener('click',()=>{
   state.editing='NEW';state.editorMode='single';render();
