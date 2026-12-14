@@ -7,145 +7,187 @@
   <link rel="icon" type="image/png" href="favicon.png">
   <title>MATRIX MAINTENANCE</title>
   <style>
-    :root {
-      --g0:#000; --g2:#003300; --g3:#006600; --g4:#00cc33; --g5:#00ff41; --g6:#aaffaa;
-      --cyan:#00ffff; --yellow:#ffff00; --magenta:#ff44ff; --red:#ff5555;
+    :root{
+      --g0:#000;--g1:#001200;--g2:#003300;--g3:#006600;--g4:#00cc33;--g5:#00ff41;--g6:#aaffaa;
+      --cyan:#00ffff;--yellow:#ffff00;--magenta:#ff44ff;--red:#ff5555;--amber:#ffaa00;
+      --surface:rgba(0,14,0,.78);--surface2:rgba(0,20,20,.55);--line:#002200;--line2:#003333;
     }
     *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
-    body{background:var(--g0);color:var(--g5);font-family:'Courier New',Courier,monospace;min-height:100vh;}
-    #wrap{max-width:1100px;margin:0 auto;padding:20px 14px 80px;}
+    *{scrollbar-color:var(--g4) var(--g1);scrollbar-width:thin;}
+    ::-webkit-scrollbar{width:11px;height:11px;}
+    ::-webkit-scrollbar-track{background:var(--g1);border-left:1px solid var(--line);}
+    ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--g4),var(--g3));border:1px solid var(--g2);}
+    ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--g5),var(--g4));}
+    ::-webkit-scrollbar-corner{background:var(--g1);}
 
-    h1{font-size:1.1em;letter-spacing:.35em;text-align:center;border:1px solid var(--g5);
-       padding:16px;margin-bottom:16px;text-shadow:0 0 10px var(--g5);background:rgba(0,0,0,.85);}
-    h1 small{display:block;font-size:.6em;color:var(--g3);letter-spacing:.2em;margin-top:8px;}
+    body{background:
+        radial-gradient(1200px 600px at 15% -10%,rgba(0,255,65,.07),transparent 60%),
+        radial-gradient(900px 500px at 100% 0%,rgba(0,255,255,.05),transparent 55%),
+        var(--g0);
+      color:var(--g5);font-family:'Courier New',Courier,monospace;min-height:100vh;}
+    body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;
+      background:repeating-linear-gradient(to bottom,transparent 0 3px,rgba(0,0,0,.11) 3px 4px);}
+    #wrap{max-width:1180px;margin:0 auto;padding:20px 14px 90px;position:relative;z-index:1;}
 
-    .panel{border:1px dashed var(--g3);padding:14px;margin-bottom:14px;background:rgba(0,10,0,.7);}
-    .panel-label{font-size:.68em;letter-spacing:.3em;color:var(--g4);margin-bottom:10px;}
+    h1{font-size:1.08em;letter-spacing:.34em;text-align:center;padding:18px 14px;margin-bottom:16px;
+      border:1px solid var(--g5);background:linear-gradient(180deg,rgba(0,26,0,.95),rgba(0,0,0,.9));
+      text-shadow:0 0 12px var(--g5);box-shadow:0 0 0 1px var(--g2),0 0 30px rgba(0,255,65,.16),inset 0 0 26px rgba(0,255,65,.05);}
+    h1 small{display:block;font-size:.58em;color:var(--g3);letter-spacing:.2em;margin-top:9px;text-shadow:none;}
 
-    .sig-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;}
-    .sig label{font-size:.62em;letter-spacing:.2em;color:var(--g3);display:block;margin-bottom:4px;}
-    input[type=text],textarea{width:100%;padding:8px 10px;background:rgba(0,18,0,.8);border:1px solid var(--g3);
-      color:var(--g5);font-family:inherit;font-size:.78em;outline:none;}
-    input[type=text]:focus,textarea:focus{border-color:var(--g5);box-shadow:0 0 8px rgba(0,255,65,.3);}
-    select{background:rgba(0,18,0,.8);border:1px solid var(--g3);color:var(--g5);font-family:inherit;
-      font-size:.85em;padding:4px 6px;outline:none;cursor:pointer;}
-    select:focus{border-color:var(--g5);}
-    .sig-sum{font-size:.62em;color:var(--g4);margin-top:4px;min-height:1.2em;letter-spacing:.05em;}
+    .panel{border:1px dashed var(--g3);padding:14px;margin-bottom:14px;background:var(--surface);}
+    .panel-label{font-size:.66em;letter-spacing:.28em;color:var(--g4);margin-bottom:11px;line-height:1.7;}
+
+    .sig-grid,.in-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(258px,1fr));gap:11px;}
+    .sig label,.in-cols label{font-size:.6em;letter-spacing:.2em;color:var(--g3);display:block;margin-bottom:5px;}
+    input[type=text],textarea{width:100%;padding:9px 11px;background:rgba(0,18,0,.85);border:1px solid var(--g3);
+      color:var(--g5);font-family:inherit;font-size:.78em;outline:none;transition:border-color .14s,box-shadow .14s;}
+    input[type=text]:focus,textarea:focus{border-color:var(--g5);box-shadow:0 0 10px rgba(0,255,65,.32);}
+    input[type=text]::placeholder,textarea::placeholder{color:#0a5c0a;}
+    textarea{resize:vertical;line-height:1.55;}
+    select{background:rgba(0,18,0,.9);border:1px solid var(--g3);color:var(--g5);font-family:inherit;
+      font-size:.8em;padding:5px 7px;outline:none;cursor:pointer;}
+    select:focus{border-color:var(--g5);box-shadow:0 0 8px rgba(0,255,65,.3);}
+    input[type=checkbox]{accent-color:#00cc33;cursor:pointer;width:14px;height:14px;}
+    .sig-sum{font-size:.6em;color:var(--g4);margin-top:5px;min-height:1.3em;letter-spacing:.06em;}
 
     button{background:transparent;border:1px solid var(--g3);color:var(--g4);font-family:inherit;
-      font-size:.68em;letter-spacing:.12em;padding:6px 10px;cursor:pointer;transition:all .12s;}
-    button:hover:not(:disabled){border-color:var(--g5);color:var(--g5);box-shadow:0 0 8px rgba(0,255,65,.3);}
-    button:disabled{opacity:.3;cursor:not-allowed;}
+      font-size:.67em;letter-spacing:.12em;padding:7px 11px;cursor:pointer;transition:all .13s;white-space:nowrap;}
+    button:hover:not(:disabled){border-color:var(--g5);color:var(--g5);background:rgba(0,255,65,.07);box-shadow:0 0 10px rgba(0,255,65,.3);}
+    button:active:not(:disabled){transform:translateY(1px);}
+    button:disabled{opacity:.28;cursor:not-allowed;}
     button.primary{border-color:var(--g5);color:var(--g5);}
+    button:focus-visible{outline:1px solid var(--cyan);outline-offset:2px;}
 
     #toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;
-      position:sticky;top:0;background:rgba(0,0,0,.95);padding:10px 0;z-index:10;border-bottom:1px solid var(--g3);}
-    #search{max-width:240px;}
-    #tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px;}
-    #tabs button.on{border-color:var(--g5);color:var(--g5);background:rgba(0,255,65,.08);}
-    #stats{font-size:.66em;color:var(--g3);letter-spacing:.15em;margin-left:auto;}
+      position:sticky;top:0;background:linear-gradient(180deg,rgba(0,0,0,.98),rgba(0,8,0,.96));
+      padding:11px 0;z-index:20;border-bottom:1px solid var(--g3);backdrop-filter:blur(3px);}
+    #search{max-width:230px;}
+    #tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:11px;}
+    #tabs button.on{border-color:var(--g5);color:var(--g5);background:rgba(0,255,65,.1);box-shadow:inset 0 0 10px rgba(0,255,65,.12);}
+    #stats{font-size:.64em;color:var(--g3);letter-spacing:.14em;margin-left:auto;}
 
-    #banner{display:none;border:1px solid var(--yellow);color:var(--yellow);padding:10px 14px;
-      font-size:.7em;letter-spacing:.1em;margin-bottom:14px;align-items:center;gap:12px;flex-wrap:wrap;}
+    #banner{display:none;border:1px solid var(--yellow);color:var(--yellow);padding:11px 14px;
+      font-size:.68em;letter-spacing:.1em;margin-bottom:14px;align-items:center;gap:12px;flex-wrap:wrap;
+      background:rgba(40,40,0,.35);}
     #banner.show{display:flex;}
     #banner button{border-color:var(--yellow);color:var(--yellow);}
+    #banner button:hover{background:rgba(255,255,0,.1);box-shadow:0 0 10px rgba(255,255,0,.3);}
 
     #intake{display:none;}
     #intake.show{display:block;}
-    .in-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;}
-    .in-cols label{font-size:.62em;letter-spacing:.2em;color:var(--g3);display:block;margin-bottom:4px;}
-    .in-cols textarea{min-height:110px;resize:vertical;}
-    .in-group{border:1px solid #003333;padding:10px;margin-top:10px;background:rgba(0,14,14,.6);}
-    .in-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;}
+    .in-cols textarea{min-height:112px;}
+    .in-group{border:1px solid var(--line2);padding:11px;margin-top:11px;background:var(--surface2);}
+    .in-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;}
     .in-head input[type=text]{max-width:220px;}
-    .in-domain{font-size:.62em;color:var(--g3);letter-spacing:.05em;}
-    .in-dup{font-size:.6em;color:var(--yellow);border:1px solid var(--yellow);padding:1px 5px;}
-    .in-row{margin-top:6px;}
-    .in-row label{font-size:.6em;letter-spacing:.2em;color:var(--g4);display:block;margin-bottom:3px;}
+    .in-domain{font-size:.6em;color:var(--g3);letter-spacing:.06em;}
+    .in-dup{font-size:.58em;color:var(--yellow);border:1px solid var(--yellow);padding:2px 6px;}
+    .in-wants{display:flex;gap:14px;font-size:.66em;letter-spacing:.1em;margin:7px 0;flex-wrap:wrap;}
+    .in-wants label{display:flex;gap:5px;align-items:center;cursor:pointer;}
+    .in-row{margin-top:7px;}
+    .in-row label{font-size:.58em;letter-spacing:.2em;color:var(--g4);display:block;margin-bottom:4px;}
     .in-status{font-size:.62em;letter-spacing:.1em;margin-left:8px;}
     .in-status.ok{color:var(--g5);}
     .in-status.warn{color:var(--yellow);}
-    .in-orig{font-size:.56em;color:var(--g2);word-break:break-all;margin-top:2px;}
-    .in-group textarea{min-height:40px;resize:vertical;}
+    .in-orig{font-size:.55em;color:#0a5c0a;word-break:break-all;margin-top:3px;line-height:1.6;}
+    .in-group textarea{min-height:40px;}
+    .in-need{border:1px dashed #666600;padding:9px;background:rgba(30,30,0,.24);}
 
-    .row{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #002200;
-      margin-bottom:4px;background:rgba(0,14,0,.75);flex-wrap:wrap;}
-    .row:hover{border-color:var(--g3);}
-    .row.ghost{opacity:.5;}
+    .row{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);
+      margin-bottom:4px;background:var(--surface);flex-wrap:wrap;transition:border-color .13s,background .13s;}
+    .row:hover{border-color:var(--g3);background:rgba(0,22,0,.85);}
+    .row.ghost{opacity:.48;}
     .row.ghost .name{text-decoration:line-through;}
     .row.drop-target{border-top:2px solid var(--cyan);}
-    .row.flash{animation:flash 1.2s;}
-    @keyframes flash{0%,60%{background:rgba(0,255,65,.18);border-color:var(--g5);}100%{background:rgba(0,14,0,.75);}}
+    .row.flash{animation:flash 1.25s;}
+    @keyframes flash{0%,55%{background:rgba(0,255,65,.2);border-color:var(--g5);}100%{background:var(--surface);}}
 
-    .handle{cursor:grab;color:var(--g3);font-size:1em;user-select:none;padding:0 2px;}
+    .handle{cursor:grab;color:var(--g3);font-size:1em;user-select:none;padding:0 3px;}
+    .handle:hover{color:var(--g5);}
     .handle:active{cursor:grabbing;}
-    .info{flex:1;min-width:160px;}
-    .name{font-size:.8em;letter-spacing:.04em;}
-    .domain{font-size:.6em;color:var(--g3);letter-spacing:.05em;}
-    .mini{font-size:.6em;border:1px solid var(--cyan);color:var(--cyan);padding:1px 4px;vertical-align:middle;}
+    .info{flex:1;min-width:158px;}
+    .name{font-size:.79em;letter-spacing:.04em;}
+    .domain{font-size:.58em;color:var(--g3);letter-spacing:.06em;margin-top:2px;}
+    .mini{font-size:.58em;border:1px solid var(--cyan);color:var(--cyan);padding:1px 5px;vertical-align:middle;}
     .opened-dot{color:var(--cyan);font-size:.7em;}
 
-    .tier-badge{font-size:.6em;border:1px solid;padding:2px 6px;letter-spacing:.1em;flex-shrink:0;cursor:help;}
-    .t0{color:var(--magenta);border-color:var(--magenta);text-shadow:0 0 6px var(--magenta);}
+    .tier-badge{font-size:.58em;border:1px solid;padding:3px 7px;letter-spacing:.1em;flex-shrink:0;cursor:help;}
+    .t0{color:var(--magenta);border-color:var(--magenta);text-shadow:0 0 7px var(--magenta);}
     .t1{color:var(--g5);border-color:var(--g5);}
     .t2{color:var(--g4);border-color:var(--g4);}
     .t3{color:var(--yellow);border-color:var(--yellow);}
     .t4{color:var(--g3);border-color:var(--g3);}
-    .t5{color:var(--yellow);border-color:#666600;}
+    .t5{color:var(--amber);border-color:#664400;}
     .t6{color:var(--red);border-color:#663333;}
     .t9{color:var(--g2);border-color:var(--g2);}
 
     .tags{display:flex;gap:3px;}
-    .tag{font-size:.54em;padding:2px 4px;border:1px solid;letter-spacing:.06em;}
+    .tag{font-size:.53em;padding:2px 5px;border:1px solid;letter-spacing:.06em;}
     .tag-anime{border-color:var(--cyan);color:var(--cyan);}
     .tag-movies{border-color:var(--yellow);color:var(--yellow);}
     .tag-series{border-color:var(--magenta);color:var(--magenta);}
 
     .st,.tests,.ops{display:flex;gap:3px;}
-    .st button{padding:4px 8px;font-size:.72em;}
-    .st .s-ok.on{border-color:var(--g5);color:var(--g5);background:rgba(0,255,65,.15);}
-    .st .s-dead.on{border-color:var(--red);color:var(--red);background:rgba(255,85,85,.12);}
-    .st .s-changed.on{border-color:var(--yellow);color:var(--yellow);background:rgba(255,255,0,.1);}
+    .st button{padding:5px 9px;font-size:.72em;}
+    .st .s-ok.on{border-color:var(--g5);color:var(--g5);background:rgba(0,255,65,.16);}
+    .st .s-dead.on{border-color:var(--red);color:var(--red);background:rgba(255,85,85,.14);}
+    .st .s-changed.on{border-color:var(--yellow);color:var(--yellow);background:rgba(255,255,0,.12);}
     .tests button{color:var(--cyan);border-color:#004444;}
-    .tests button:hover:not(:disabled){border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 8px rgba(0,255,255,.3);}
-    .ops button{padding:4px 7px;}
+    .tests button:hover:not(:disabled){border-color:var(--cyan);color:var(--cyan);background:rgba(0,255,255,.08);box-shadow:0 0 10px rgba(0,255,255,.3);}
+    .ops button{padding:5px 8px;}
 
-    .backup-sub{margin-left:26px;border-color:#003333;background:rgba(0,14,14,.65);}
-    .backup-sub .name{color:var(--cyan);font-size:.7em;letter-spacing:.15em;}
-    #ed-backups{min-height:64px;resize:vertical;}
+    .backup-sub{margin-left:26px;border-color:var(--line2);background:rgba(0,16,16,.6);}
+    .backup-sub .name{color:var(--cyan);font-size:.68em;letter-spacing:.16em;}
 
-    .editor{border:1px solid var(--cyan);padding:14px;margin-bottom:6px;background:rgba(0,20,20,.6);}
+    .editor{border:1px solid var(--cyan);padding:15px;margin-bottom:7px;
+      background:linear-gradient(180deg,rgba(0,26,26,.75),rgba(0,14,14,.6));
+      box-shadow:0 0 22px rgba(0,255,255,.12),inset 0 0 22px rgba(0,255,255,.04);}
     .editor .panel-label{color:var(--cyan);}
-    .ed-grid{display:grid;gap:8px;}
-    .ed-tags{display:flex;gap:14px;font-size:.7em;letter-spacing:.1em;}
-    .ed-tags label{display:flex;gap:5px;align-items:center;cursor:pointer;}
-    .ed-rank{display:flex;gap:16px;align-items:center;font-size:.7em;letter-spacing:.1em;flex-wrap:wrap;}
-    .ed-rank label{display:flex;gap:6px;align-items:center;cursor:pointer;}
-    .ed-infer{display:flex;gap:6px;}
-    .ed-infer input{flex:1;}
+    .ed-grid{display:grid;gap:9px;}
+    .ed-tags,.ed-rank{display:flex;gap:15px;font-size:.68em;letter-spacing:.1em;flex-wrap:wrap;align-items:center;}
+    .ed-tags label,.ed-rank label{display:flex;gap:6px;align-items:center;cursor:pointer;}
+    .ed-quick{display:flex;gap:6px;align-items:stretch;flex-wrap:wrap;border:1px dashed var(--line2);padding:9px;background:rgba(0,20,20,.4);}
+    .ed-quick input[type=text]{flex:1;min-width:200px;}
+    .ed-lbl{font-size:.58em;letter-spacing:.2em;color:var(--g3);}
     .ed-mode{display:flex;gap:6px;}
-    .ed-mode button.on{border-color:var(--cyan);color:var(--cyan);background:rgba(0,255,255,.08);}
-    .ed-lbl{font-size:.6em;letter-spacing:.2em;color:var(--g3);}
-    #ed-multi-group textarea{min-height:44px;resize:vertical;}
-    #ed-url{min-height:52px;resize:vertical;}
-    #ed-prev{font-size:.6em;color:var(--g3);line-height:1.8;word-break:break-all;border:1px dashed #002200;padding:8px;}
+    .ed-mode button.on{border-color:var(--cyan);color:var(--cyan);background:rgba(0,255,255,.1);}
+    .ed-type{border:1px solid var(--line2);padding:10px;background:rgba(0,16,16,.5);}
+    .ed-type.need{border:1px dashed #666600;background:rgba(30,30,0,.22);}
+    .ed-type-head{display:flex;align-items:center;gap:9px;margin-bottom:7px;flex-wrap:wrap;}
+    .ed-type-name{font-size:.6em;letter-spacing:.24em;color:var(--g4);}
+    .ed-type.need .ed-type-name{color:var(--amber);}
+    .ed-real{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap;}
+    .ed-real input{flex:1;min-width:190px;}
+    .ed-type textarea{min-height:42px;}
+    #ed-url{min-height:54px;}
+    #ed-backups{min-height:62px;}
+    .st-ok{color:var(--g5);font-size:.62em;letter-spacing:.1em;}
+    .st-warn{color:var(--yellow);font-size:.62em;letter-spacing:.1em;}
+    .st-none{color:var(--g3);font-size:.62em;letter-spacing:.1em;}
+    .ed-cov{font-size:.62em;letter-spacing:.1em;color:var(--g3);border:1px dashed var(--line);padding:8px;line-height:1.9;}
+    .ed-cov b{color:var(--g4);}
+    .cov-ok{color:var(--g5);}
+    .cov-miss{color:var(--yellow);}
+    #ed-prev{font-size:.6em;color:var(--g3);line-height:1.85;word-break:break-all;border:1px dashed var(--line);padding:9px;background:rgba(0,0,0,.4);}
     #ed-prev b{color:var(--g4);}
     .ed-btns{display:flex;gap:8px;}
 
-    #out{display:none;border:1px dashed var(--g3);padding:12px;font-size:.6em;line-height:1.6;
-      max-height:400px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin-top:12px;color:var(--g6);}
+    #out{display:none;border:1px dashed var(--g3);padding:12px;font-size:.58em;line-height:1.65;
+      max-height:420px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin-top:12px;color:var(--g6);background:rgba(0,0,0,.6);}
     #out.show{display:block;}
 
-    #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);border:1px solid var(--g5);
-      background:rgba(0,0,0,.95);color:var(--g5);padding:10px 20px;font-size:.72em;letter-spacing:.1em;
-      box-shadow:0 0 16px rgba(0,255,65,.4);display:none;z-index:50;max-width:90vw;text-align:center;}
-    #toast.show{display:block;}
+    #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);border:1px solid var(--g5);
+      background:rgba(0,0,0,.97);color:var(--g5);padding:11px 22px;font-size:.7em;letter-spacing:.1em;
+      box-shadow:0 0 20px rgba(0,255,65,.45);display:none;z-index:1000;max-width:92vw;text-align:center;line-height:1.6;}
+    #toast.show{display:block;animation:pop .18s ease-out;}
+    @keyframes pop{from{opacity:0;transform:translate(-50%,8px);}to{opacity:1;transform:translate(-50%,0);}}
 
-    .empty{padding:30px;text-align:center;color:var(--g3);font-size:.75em;letter-spacing:.15em;border:1px dashed var(--g3);}
+    .empty{padding:32px;text-align:center;color:var(--g3);font-size:.74em;letter-spacing:.15em;border:1px dashed var(--g3);}
 
     @media(max-width:640px){
+      h1{font-size:.9em;letter-spacing:.2em;}
       .info{min-width:120px;}
       #stats{margin-left:0;width:100%;}
+      #search{max-width:100%;}
     }
   </style>
 </head>
@@ -162,29 +204,29 @@
   </div>
 
   <div class="panel">
-    <div class="panel-label">// TEST SIGNALS — paste your Watch Matrix URLs once (movie / series / anime)</div>
+    <div class="panel-label">// TEST SIGNALS — paste your Watch Matrix URLs once (movie / series / anime). These supply the real IDs, slugs and episode numbers used for inference and verification.</div>
     <div class="sig-grid">
       <div class="sig">
         <label>MOVIE SIGNAL URL</label>
-        <input type="text" id="sig-movie" placeholder="https://.../index.html?t=Inception&type=movie&tm=27205&im=tt1375666...">
+        <input type="text" id="sig-movie" placeholder="https://.../index.html?t=Inception&type=movie&tm=27205&im=tt1375666">
         <div class="sig-sum" id="sum-movie">— no signal —</div>
       </div>
       <div class="sig">
         <label>SERIES SIGNAL URL</label>
-        <input type="text" id="sig-tv" placeholder="https://.../index.html?t=Breaking+Bad&type=tv&tm=1396&ns=1&ne=1...">
+        <input type="text" id="sig-tv" placeholder="https://.../index.html?t=Breaking+Bad&type=tv&tm=1396&ns=1&ne=1">
         <div class="sig-sum" id="sum-tv">— no signal —</div>
       </div>
       <div class="sig">
         <label>ANIME SIGNAL URL</label>
-        <input type="text" id="sig-anime" placeholder="https://.../index.html?t=Attack+on+Titan&type=anime&al=16498&ns=1&ne=1...">
+        <input type="text" id="sig-anime" placeholder="https://.../index.html?t=Attack+on+Titan&type=anime&al=16498&ns=1&ne=1">
         <div class="sig-sum" id="sum-anime">— no signal —</div>
       </div>
     </div>
-    <div style="margin-top:10px;"><button id="sig-save" class="primary">LOAD SIGNALS</button></div>
+    <div style="margin-top:11px;"><button id="sig-save" class="primary">LOAD SIGNALS</button></div>
   </div>
 
   <div class="panel" id="intake">
-    <div class="panel-label">// BULK INTAKE — paste REAL URLs from each site while viewing your test media (one per line, optional "Name | URL")</div>
+    <div class="panel-label">// BULK INTAKE — paste REAL URLs while viewing your test media (one per line, optional "Name | URL"). In review, tick every type a site supports to summon URL fields for the rest.</div>
     <div class="in-cols">
       <div>
         <label>MOVIE URLs</label>
@@ -199,7 +241,7 @@
         <textarea id="in-anime" placeholder="https://newsite.cc/anime/watch/attack-on-titan-16498?ep=1"></textarea>
       </div>
     </div>
-    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+    <div style="margin-top:11px;display:flex;gap:8px;flex-wrap:wrap;">
       <button id="in-run" class="primary">⚡ INFER TEMPLATES</button>
       <button id="in-add" class="primary" style="display:none;">＋ ADD SELECTED TO DRAFT</button>
     </div>
@@ -237,15 +279,15 @@
 
 <script src="sites.js"></script>
 <script>
-/* ═══════════ SHARED LOGIC (mirrors index.html) ═══════════ */
+/* ═══════════ SHARED LOGIC ═══════════ */
 
-const ALIASES = {
-  t:"TITLE", r:"TITLE_ROMANJI", y:"YEAR", s:"S", e:"E", ns:"NEXT_S", ne:"NEXT_E",
-  type:"TYPE", at:"ANIME_TYPE", sid:"SIMKL_ID", im:"IMDB", tm:"TMDB", ki:"KITSU",
-  al:"ANILIST", tv:"TVDB", tvs:"TVDB_SLUG", tve:"TVDB_EP_ID", mal:"IMDB_MAL"
+const ALIASES={
+  t:"TITLE",r:"TITLE_ROMANJI",y:"YEAR",s:"S",e:"E",ns:"NEXT_S",ne:"NEXT_E",
+  type:"TYPE",at:"ANIME_TYPE",sid:"SIMKL_ID",im:"IMDB",tm:"TMDB",ki:"KITSU",
+  al:"ANILIST",tv:"TVDB",tvs:"TVDB_SLUG",tve:"TVDB_EP_ID",mal:"IMDB_MAL"
 };
 
-const RAW_SAFE = new Set([
+const RAW_SAFE=new Set([
   'TITLE_SLUG','TITLE_UNDERSCORE','TITLE_PLUS','TITLE_ROMANJI_SLUG','TITLE_ROMANJI_PLUS',
   'EP_TITLE_SLUG','EP_TITLE_UNDERSCORE','EP_TITLE_PLUS',
   'TVDB_SLUG','SEASON_DASH','EPISODE_DASH',
@@ -255,9 +297,9 @@ const RAW_SAFE = new Set([
   'YEAR','TMDB','IMDB','ANILIST','SIMKL_ID','KITSU','TVDB','TVDB_EP_ID','IMDB_MAL'
 ]);
 
-function slugify(str){return str.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\w\s-]/g,'').trim().replace(/\s+/g,'-');}
-function underscoreify(str){return slugify(str).replace(/-/g,'_');}
-function plusify(str){return encodeURIComponent(str).replace(/%20/g,'+');}
+function slugify(s){return s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\w\s-]/g,'').trim().replace(/\s+/g,'-');}
+function underscoreify(s){return slugify(s).replace(/-/g,'_');}
+function plusify(s){return encodeURIComponent(s).replace(/%20/g,'+');}
 function pad2(v){return String(v).padStart(2,'0');}
 
 function expandParams(p){
@@ -268,15 +310,15 @@ function expandParams(p){
   if(p.E){p.EE||=pad2(p.E);p.E01||=pad2(p.E);p.EPISODE1||=p.E;p.EPISODE_DASH||=`episode-${p.E}`;}
   if(p.NEXT_S){p.NEXT_SS||=pad2(p.NEXT_S);p.NEXT_S01||=pad2(p.NEXT_S);}
   if(p.NEXT_E){p.NEXT_EE||=pad2(p.NEXT_E);p.NEXT_E01||=pad2(p.NEXT_E);}
-  const type=(p.TYPE||'').toLowerCase();
-  if(type==='anime'){p.TYPES||='anime';p.TYPE_SHOW||='show';p.TYPE_SHOWS||='shows';p.TYPE_SERIES_MOVIE||='series';p.TYPE_SERIES_MOVIES||='series';p.TYPE_TV||='tv';p.TYPE_SERIES||='series';}
-  else if(type==='movie'){p.TYPES||='movies';p.TYPE_SHOW||='movie';p.TYPE_SHOWS||='movies';p.TYPE_SERIES_MOVIE||='movie';p.TYPE_SERIES_MOVIES||='movies';p.TYPE_TV||='movie';p.TYPE_SERIES||='movie';}
-  else if(type==='tv'){p.TYPES||='shows';p.TYPE_SHOW||='show';p.TYPE_SHOWS||='shows';p.TYPE_SERIES_MOVIE||='series';p.TYPE_SERIES_MOVIES||='series';p.TYPE_TV||='tv';p.TYPE_SERIES||='series';}
+  const t=(p.TYPE||'').toLowerCase();
+  if(t==='anime'){p.TYPES||='anime';p.TYPE_SHOW||='show';p.TYPE_SHOWS||='shows';p.TYPE_SERIES_MOVIE||='series';p.TYPE_SERIES_MOVIES||='series';p.TYPE_TV||='tv';p.TYPE_SERIES||='series';}
+  else if(t==='movie'){p.TYPES||='movies';p.TYPE_SHOW||='movie';p.TYPE_SHOWS||='movies';p.TYPE_SERIES_MOVIE||='movie';p.TYPE_SERIES_MOVIES||='movies';p.TYPE_TV||='movie';p.TYPE_SERIES||='movie';}
+  else if(t==='tv'){p.TYPES||='shows';p.TYPE_SHOW||='show';p.TYPE_SHOWS||='shows';p.TYPE_SERIES_MOVIE||='series';p.TYPE_SERIES_MOVIES||='series';p.TYPE_TV||='tv';p.TYPE_SERIES||='series';}
   return p;
 }
 
-function getType(params){
-  const t=(params.TYPE||'').toLowerCase();
+function getType(p){
+  const t=(p.TYPE||'').toLowerCase();
   if(t==='anime')return'anime';
   if(t==='movie')return'movie';
   return'tv';
@@ -285,22 +327,21 @@ function getType(params){
 function resolveUrl(tmpl,params){
   const type=getType(params);
   return tmpl.replace(/\{([^}]+)\}/g,(_,rawKey)=>{
-    let key=rawKey.trim();
-    const upperKey=key.toUpperCase();
-    if(upperKey.startsWith('!TYPE')){
-      const inner=key.substring(5).trim();const map={};
+    const key=rawKey.trim(),up=key.toUpperCase();
+    if(up.startsWith('!TYPE')){
+      const inner=key.substring(5).trim(),map={};
       const re=/([A-Za-z0-9_]+)\s*=\s*(["'])(.*?)\2/gi;let m;
       while((m=re.exec(inner))!==null)map[m[1].toUpperCase()]=m[3];
       const lk=type.toUpperCase();
       return map[lk]!==undefined?map[lk]:type;
     }
-    if(upperKey.startsWith('!ID')){
-      const inner=key.substring(3).trim();const map={};
+    if(up.startsWith('!ID')){
+      const inner=key.substring(3).trim(),map={};
       const re=/([A-Za-z0-9_]+)\s*=\s*(["'])(.*?)\2/gi;let m;
       while((m=re.exec(inner))!==null)map[m[1].toUpperCase()]=m[3].toUpperCase();
       const lk=type.toUpperCase();
       if(map[lk]!==undefined){
-        const pn=map[lk];const val=params[pn];
+        const pn=map[lk],val=params[pn];
         if(val!==undefined&&val!==''&&val!=='0')return RAW_SAFE.has(pn)?val:encodeURIComponent(val);
       }
       return'';
@@ -311,32 +352,26 @@ function resolveUrl(tmpl,params){
   });
 }
 
-/* ── Per-type URL layouts ── */
-function pickTemplate(urlVal,type){
-  if(typeof urlVal==='string')return urlVal||null;
-  if(urlVal&&typeof urlVal==='object'){
-    const alias={series:'tv',movies:'movie'};
-    const norm={};
-    for(const k in urlVal)norm[alias[k.toLowerCase()]||k.toLowerCase()]=urlVal[k];
+function pickTemplate(u,type){
+  if(typeof u==='string')return u||null;
+  if(u&&typeof u==='object'){
+    const alias={series:'tv',movies:'movie'},norm={};
+    for(const k in u)norm[alias[k.toLowerCase()]||k.toLowerCase()]=u[k];
     return norm[type]||norm.default||null;
   }
   return null;
 }
-
 function isMulti(u){return !!u&&typeof u==='object';}
-
 function urlText(u){
   if(typeof u==='string')return u;
   if(isMulti(u))return Object.values(u).filter(v=>typeof v==='string').join(' ');
   return '';
 }
-
 function allTemplatesOf(u){
   if(typeof u==='string')return u?[u]:[];
   if(isMulti(u))return Object.values(u).filter(v=>typeof v==='string'&&v);
   return [];
 }
-
 function primaryDomain(u){
   if(typeof u==='string')return getDomain(u);
   if(isMulti(u)){
@@ -345,17 +380,15 @@ function primaryDomain(u){
   }
   return '';
 }
-
 function getDomain(u){
   if(!u||typeof u!=='string')return'';
   return u.replace(/^(https?:\/\/)?(www\.)?/i,'').split(/[\/:\?#]/)[0].toLowerCase();
 }
-
 function esc(s){
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-/* ═══════════ URL → TEMPLATE INFERENCE (inverse of resolveUrl) ═══════════ */
+/* ═══════════ URL → TEMPLATE INFERENCE ═══════════ */
 
 function typeToken(v,T){
   v=v.toLowerCase();
@@ -426,12 +459,11 @@ function inferTemplate(rawUrl,P,T){
   const qi=rest.indexOf('?');
   const pathPart=qi>=0?rest.slice(0,qi):rest;
   const queryPart=qi>=0?rest.slice(qi):'';
-  rest=bareSE(pathPart,T,P)+queryPart;
-  return origin+rest;
+  return origin+bareSE(pathPart,T,P)+queryPart;
 }
 
 function inferBest(url){
-  const cands=[['movie',expanded.movie],['tv',expanded.tv],['anime',expanded.anime]].filter(x=>x[1]);
+  const cands=[['tv',expanded.tv],['anime',expanded.anime],['movie',expanded.movie]].filter(x=>x[1]);
   let best=null;
   for(const [T,P] of cands){
     const tpl=inferTemplate(url,P,T);
@@ -444,10 +476,9 @@ function inferBest(url){
 }
 
 function inferStatus(tpl,orig,P){
-  if(!P)return{cls:'warn',txt:'⚠ no signal loaded'};
-  const r=resolveUrl(tpl,P);
-  const tokens=(tpl.match(/\{/g)||[]).length;
-  if(r===orig&&tokens>0)return{cls:'ok',txt:'✓ EXACT'};
+  if(!P)return{cls:'warn',txt:'⚠ no signal loaded for this type'};
+  const r=resolveUrl(tpl,P),tokens=(tpl.match(/\{/g)||[]).length;
+  if(r===orig&&tokens>0)return{cls:'ok',txt:'✓ EXACT — round-trip verified'};
   if(r===orig)return{cls:'warn',txt:'⚠ NO TOKENS — wrong test media?'};
   return{cls:'warn',txt:'⚠ CHECK — resolves differently'};
 }
@@ -463,36 +494,28 @@ const TIER_LABELS=[
   'TITLE PAGE — title-only page (unreliable)',
   'SEARCH — search page, pick result manually'
 ];
-
 const ID_KEYS=new Set(['TMDB','IMDB','ANILIST','IMDB_MAL','KITSU','TVDB','TVDB_SLUG','TVDB_EP_ID','SIMKL_ID']);
 const EP_KEYS=new Set(['NEXT_E','NEXT_EE','NEXT_E01','E','EE','E01','EPISODE1','EPISODE_DASH']);
 const SE_KEYS=new Set(['NEXT_S','NEXT_SS','NEXT_S01','S','SS','S01','SEASON1','SEASON_DASH']);
 
 function tmplTokens(t){
-  const keys=[];
-  const re=/\{([^}]+)\}/g;let m;
+  const keys=[];const re=/\{([^}]+)\}/g;let m;
   while((m=re.exec(t))!==null){
-    const k=m[1].trim();
-    const up=k.toUpperCase();
+    const k=m[1].trim(),up=k.toUpperCase();
     if(up.startsWith('!ID')){
       const re2=/=\s*["']([A-Za-z0-9_]+)["']/g;let m2;
       while((m2=re2.exec(k.substring(3)))!==null)keys.push(m2[1].toUpperCase());
-    }else if(!up.startsWith('!TYPE')){
-      keys.push(up);
-    }
+    }else if(!up.startsWith('!TYPE'))keys.push(up);
   }
   return keys;
 }
-
 function tierOfTemplate(t,type){
   const keys=tmplTokens(t);
   const hasID=keys.some(k=>ID_KEYS.has(k));
   const hasEp=keys.some(k=>EP_KEYS.has(k));
   const hasSe=keys.some(k=>SE_KEYS.has(k));
-  const isSearch=
-    /\/(search|filter|browse|explore|catalog|find)([\/.?#]|$)/i.test(t)||
-    /[?&](q|s|query|keyword|search|searchtext|name)=\{(?:TITLE|EP_TITLE)/i.test(t)||
-    /menu=search/i.test(t);
+  const isSearch=/\/(search|filter|browse|explore|catalog|find)([\/.?#]|$)/i.test(t)||
+    /[?&](q|s|query|keyword|search|searchtext|name)=\{(?:TITLE|EP_TITLE)/i.test(t)||/menu=search/i.test(t);
   if(isSearch)return 6;
   if(type==='movie'){
     const player=/\/(watch|play|player|stream|embed|video)([\/.?#]|$)/i.test(t)||/[?&](play|watch|streaming)=/i.test(t);
@@ -500,30 +523,22 @@ function tierOfTemplate(t,type){
     return player?3:5;
   }
   if(hasEp){
-    if(hasID)return (hasSe||type==='anime')?1:2;
+    if(hasID)return(hasSe||type==='anime')?1:2;
     return 3;
   }
   return hasID?4:5;
 }
-
 function primaryTypeOf(e){
   const s=sectionOf(e);
   return s==='anime'?'anime':s==='movies'?'movie':'tv';
 }
-
 function autoTier(e){
   const pt=primaryTypeOf(e);
   let t=pickTemplate(e.url,pt),ty=pt;
-  if(!t){
-    for(const k of ['tv','anime','movie']){
-      const c=pickTemplate(e.url,k);
-      if(c){t=c;ty=k;break;}
-    }
-  }
+  if(!t){for(const k of['tv','anime','movie']){const c=pickTemplate(e.url,k);if(c){t=c;ty=k;break;}}}
   if(!t)return 9;
   return tierOfTemplate(t,ty);
 }
-
 function effTier(e){
   if(typeof e.tier==='number')return e.tier;
   if(e.malsync)return 0;
@@ -533,18 +548,19 @@ function effTier(e){
 /* ═══════════ STATE ═══════════ */
 
 const KEY='wm-maint-draft';
+const TYPE_ORDER=['movie','tv','anime'];
+const TAG_OF={tv:'series',movie:'movies',anime:'anime'};
 let uidSeq=0;
-let state={entries:[],signals:{movie:'',tv:'',anime:''},filter:'all',search:'',editing:null,editorMode:'single'};
+let state={entries:[],signals:{movie:'',tv:'',anime:''},filter:'all',search:'',editing:null};
 let expanded={movie:null,tv:null,anime:null};
-let originalHeader=null;
-let dragUid=null;
+let originalHeader=null,dragUid=null;
 let expandedRows=new Set();
 let intake=[];
+let ed=null;
 
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify({entries:state.entries,signals:state.signals,header:originalHeader}));}catch(e){}
 }
-
 function loadSession(){
   try{
     const d=JSON.parse(localStorage.getItem(KEY));
@@ -564,24 +580,22 @@ function loadSession(){
   return false;
 }
 
-/* ═══════════ sites.js PARSER (active + commented entries, file order) ═══════════ */
+/* ═══════════ sites.js PARSER ═══════════ */
 
 function parseSitesBody(body){
   body=body.replace(/\/\*[\s\S]*?\*\//g,m=>/^\s*\{/.test(m.slice(2,-2))?m:' ');
   body=body.replace(/^[ \t]*\/\/[^\n]*/gm,'');
-  const out=[];
-  let depth=0,start=-1,q=null,escp=false;
+  const out=[];let depth=0,start=-1,q=null,escp=false;
   for(let i=0;i<body.length;i++){
     const c=body[i];
-    if(q){ if(escp)escp=false; else if(c==='\\')escp=true; else if(c===q)q=null; continue; }
+    if(q){if(escp)escp=false;else if(c==='\\')escp=true;else if(c===q)q=null;continue;}
     if(c==='"'||c==="'"){q=c;continue;}
-    if(c==='{'){ if(depth===0)start=i; depth++; }
+    if(c==='{'){if(depth===0)start=i;depth++;}
     else if(c==='}'){
       depth--;
       if(depth===0&&start>=0){
         const text=body.slice(start,i+1);
-        const before=body.slice(0,start).trimEnd();
-        const after=body.slice(i+1).trimStart();
+        const before=body.slice(0,start).trimEnd(),after=body.slice(i+1).trimStart();
         const commented=before.endsWith('/*')&&(after.startsWith('*/')||after.startsWith(',*/'));
         try{
           const obj=new Function('return ('+text+')')();
@@ -593,17 +607,14 @@ function parseSitesBody(body){
   }
   return out;
 }
-
 function entryFromSite(s,commented){
-  return {
-    uid:'e'+(uidSeq++),name:s.name,tags:s.tags,url:s.url,
-    backups:Array.isArray(s.backups)?s.backups:[],
-    malsync:!!s.malsync,
-    tier:(typeof s.tier==='number'?s.tier:null),
+  return{
+    uid:'e'+(uidSeq++),name:s.name,tags:s.tags.slice(),url:s.url,
+    backups:Array.isArray(s.backups)?s.backups.slice():[],
+    malsync:!!s.malsync,tier:(typeof s.tier==='number'?s.tier:null),
     status:commented?'dead':null,fromComment:commented,isNew:false,edited:false,opened:false
   };
 }
-
 async function loadFromFile(){
   let entries=[];
   try{
@@ -624,14 +635,13 @@ async function loadFromFile(){
   }catch(e){}
   if(!entries.length&&typeof SITES!=='undefined'){
     entries=SITES.map(s=>entryFromSite(s,false));
-    toast('⚠ Loaded active sites only — open via your host (http) to include commented entries');
+    toast('⚠ Active sites only — open via your host (http) to include commented entries');
   }
   if(!entries.length){
     document.getElementById('list').innerHTML='<div class="empty">// sites.js NOT REACHABLE — place maint.html next to sites.js and open it from your host</div>';
     return;
   }
-  state.entries=entries;
-  state.editing=null;
+  state.entries=entries;state.editing=null;ed=null;
   save();
 }
 
@@ -644,14 +654,13 @@ function parseSignal(v){
   new URLSearchParams(qs).forEach((val,key)=>{p[ALIASES[key]||key]=val;});
   return expandParams(p);
 }
-
 function expandSignals(){
   expanded.movie=parseSignal(state.signals.movie);
   expanded.tv=parseSignal(state.signals.tv);
   expanded.anime=parseSignal(state.signals.anime);
 }
 
-/* ═══════════ SECTIONS / FILTERING ═══════════ */
+/* ═══════════ SECTIONS / FILTER ═══════════ */
 
 function sectionOf(s){
   const t=s.tags;
@@ -661,7 +670,6 @@ function sectionOf(s){
   if(t.includes('movies'))return'movies';
   return'series';
 }
-
 function visible(){
   const q=state.search.toLowerCase();
   return state.entries.filter(e=>{
@@ -673,62 +681,149 @@ function visible(){
   });
 }
 
+/* ═══════════ EDITOR DRAFT ═══════════ */
+
+function openEditor(entry){
+  if(entry){
+    const multi=isMulti(entry.url);
+    ed={
+      uid:entry.uid,name:entry.name,tags:entry.tags.slice(),
+      malsync:!!entry.malsync,tier:(typeof entry.tier==='number'?entry.tier:null),
+      mode:multi?'multi':'single',
+      single:multi?'':entry.url,
+      multi:{tv:'',anime:'',movie:'',default:''},
+      orig:{tv:'',anime:'',movie:'',default:'',single:''},
+      singleType:null,
+      backups:(entry.backups||[]).join('\n'),
+      quickType:'auto',quickUrl:''
+    };
+    if(multi)['tv','anime','movie','default'].forEach(k=>{if(typeof entry.url[k]==='string')ed.multi[k]=entry.url[k];});
+    state.editing=entry.uid;
+  }else{
+    ed={
+      uid:'NEW',name:'',tags:[],malsync:false,tier:null,mode:'single',
+      single:'',multi:{tv:'',anime:'',movie:'',default:''},
+      orig:{tv:'',anime:'',movie:'',default:'',single:''},
+      singleType:null,backups:'',quickType:'auto',quickUrl:''
+    };
+    state.editing='NEW';
+  }
+}
+function edWanted(){return ['tv','anime','movie'].filter(T=>ed.tags.includes(TAG_OF[T]));}
+function edShown(){
+  const w=edWanted();
+  ['tv','anime','movie'].forEach(T=>{if(!w.includes(T)&&ed.multi[T]&&ed.multi[T].trim())w.push(T);});
+  return ['tv','anime','movie'].filter(T=>w.includes(T));
+}
+function edEnsureTag(T){
+  const tag=TAG_OF[T];
+  if(!ed.tags.includes(tag))ed.tags.push(tag);
+}
+function edStatus(tk){
+  const tpl=tk==='single'?ed.single:ed.multi[tk];
+  if(!tpl||!tpl.trim())return{cls:'none',txt:'— empty'};
+  const orig=ed.orig[tk];
+  if(!orig||!orig.trim())return{cls:'none',txt:'— paste a real URL above to verify'};
+  const sigKey=tk==='single'?(ed.singleType||'tv'):tk;
+  return inferStatus(tpl.trim(),orig.trim(),expanded[sigKey]);
+}
+function edUrlValue(){
+  if(ed.mode==='single')return ed.single.trim();
+  const o={};
+  ['tv','anime','movie','default'].forEach(k=>{const v=(ed.multi[k]||'').trim();if(v)o[k]=v;});
+  return Object.keys(o).length?o:'';
+}
+function edCoverageHtml(){
+  const w=edWanted();
+  if(!w.length)return '<b>COVERAGE:</b> no types tagged yet — tick anime / movies / series above';
+  const parts=w.map(T=>{
+    const has=ed.mode==='single'?!!ed.single.trim():!!(ed.multi[T]||'').trim();
+    return `${T.toUpperCase()} <span class="${has?'cov-ok':'cov-miss'}">${has?'✓ layout':'— MISSING (card hidden)'}</span>`;
+  });
+  if(ed.mode==='multi'&&(ed.multi.default||'').trim())parts.push('DEFAULT <span class="cov-ok">✓ fallback</span>');
+  return `<b>COVERAGE:</b> ${parts.join(' · ')}`;
+}
+
 /* ═══════════ RENDER ═══════════ */
 
 function tagsHtml(tags){return tags.map(t=>`<span class="tag tag-${esc(t)}">${esc(t)}</span>`).join('');}
-
 function tierBadgeHtml(e){
-  const n=effTier(e);
-  const label=TIER_LABELS[n]||'NO LAYOUT';
+  const n=effTier(e),label=TIER_LABELS[n]||'NO LAYOUT';
   const suffix=typeof e.tier==='number'?' · MANUAL OVERRIDE':(e.malsync?' · MALSYNC FLAG':' · auto-detected');
   return `<span class="tier-badge t${n}" title="${esc(label+suffix)}">T${n}</span>`;
 }
 
-function editorHtml(entry){
-  const e=entry||{name:'',tags:[],url:'',backups:[],malsync:false,tier:null};
-  const multi=isMulti(e.url);
-  const mode=state.editorMode;
-  const u=multi?e.url:{};
-  const single=typeof e.url==='string'?e.url:'';
+function edTypeRowHtml(T){
+  const tpl=ed.multi[T]||'',st=edStatus(T),need=!tpl.trim();
+  const sig=expanded[T];
+  return `
+  <div class="ed-type ${need?'need':''}">
+    <div class="ed-type-head">
+      <span class="ed-type-name">${T==='tv'?'TV / SERIES':T.toUpperCase()} LAYOUT</span>
+      <span class="st-${st.cls}">${esc(st.txt)}</span>
+      ${need?'<span class="st-warn">URL NEEDED</span>':''}
+    </div>
+    <div class="ed-real">
+      <input type="text" class="ed-real-url" data-tk="${T}" value="${esc(ed.orig[T]||'')}" placeholder="Paste the REAL ${T} URL from the site (viewing your ${T} test media)">
+      <button data-act="infer-type" data-tk="${T}" ${sig?'':'disabled'} title="${sig?'Infer this type from the real URL':'Load this type signal first'}">⚡ INFER</button>
+    </div>
+    <textarea id="ed-url-${T}" data-tk="${T}" placeholder="${T==='anime'?'https://site.cc/anime/watch/{TITLE_SLUG}-{ANILIST}?ep={NEXT_E}':T==='tv'?'https://site.cc/watch/{TITLE_SLUG}-{TMDB}?type=tv&season={NEXT_S}&episode={NEXT_E}':'https://site.cc/watch/{TITLE_SLUG}-{TMDB}?type=movie'}">${esc(tpl)}</textarea>
+  </div>`;
+}
+
+function editorHtml(){
   const tierOpts=['<option value="">AUTO</option>']
-    .concat(TIER_LABELS.map((l,i)=>`<option value="${i}" ${e.tier===i?'selected':''}>T${i} · ${esc(l.split(' — ')[0])}</option>`))
-    .join('');
+    .concat(TIER_LABELS.map((l,i)=>`<option value="${i}" ${ed.tier===i?'selected':''}>T${i} · ${esc(l.split(' — ')[0])}</option>`)).join('');
+  const singleSt=edStatus('single');
+  const rows=ed.mode==='multi'?edShown().map(edTypeRowHtml).join(''):'';
   return `
   <div class="editor" id="editor">
-    <div class="panel-label">// ${entry?'EDIT SITE':'ADD NEW SITE'} — paste a real URL below to auto-build the template, or type it manually</div>
+    <div class="panel-label">// ${ed.uid==='NEW'?'ADD NEW SITE':'EDIT SITE'} — tick the types this site supports, then paste each type's REAL URL to infer + verify its layout</div>
     <div class="ed-grid">
-      <input type="text" id="ed-name" placeholder="Display name" value="${esc(e.name)}">
+      <input type="text" id="ed-name" placeholder="Display name" value="${esc(ed.name)}">
       <div class="ed-tags">
-        <label><input type="checkbox" id="ed-anime" ${e.tags.includes('anime')?'checked':''}> anime</label>
-        <label><input type="checkbox" id="ed-movies" ${e.tags.includes('movies')?'checked':''}> movies</label>
-        <label><input type="checkbox" id="ed-series" ${e.tags.includes('series')?'checked':''}> series</label>
+        <label><input type="checkbox" id="ed-anime" ${ed.tags.includes('anime')?'checked':''}> anime</label>
+        <label><input type="checkbox" id="ed-movies" ${ed.tags.includes('movies')?'checked':''}> movies</label>
+        <label><input type="checkbox" id="ed-series" ${ed.tags.includes('series')?'checked':''}> series</label>
       </div>
       <div class="ed-rank">
-        <label><input type="checkbox" id="ed-malsync" ${e.malsync?'checked':''}> ◈ MALSync compatible (T0)</label>
+        <label><input type="checkbox" id="ed-malsync" ${ed.malsync?'checked':''}> ◈ MALSync compatible (T0)</label>
         <label>RANK OVERRIDE <select id="ed-tier">${tierOpts}</select></label>
       </div>
-      <div class="ed-infer">
-        <input type="text" id="ed-infer-url" placeholder="Paste the REAL URL from the site (while viewing your test media) → tokens inferred automatically">
-        <button data-act="infer">⚡ INFER</button>
+      <div class="ed-quick">
+        <span class="ed-lbl" style="align-self:center;">QUICK INFER</span>
+        <select id="ed-quick-type" title="Force the type, or let it auto-detect">
+          <option value="auto" ${ed.quickType==='auto'?'selected':''}>AUTO-DETECT</option>
+          <option value="tv" ${ed.quickType==='tv'?'selected':''}>TV</option>
+          <option value="anime" ${ed.quickType==='anime'?'selected':''}>ANIME</option>
+          <option value="movie" ${ed.quickType==='movie'?'selected':''}>MOVIE</option>
+        </select>
+        <input type="text" id="ed-quick-url" value="${esc(ed.quickUrl)}" placeholder="Paste any real URL — AUTO detects the type, or force it to avoid ambiguity">
+        <button data-act="infer-quick">⚡ INFER</button>
       </div>
       <div class="ed-mode">
-        <button data-act="mode-single" class="${mode==='single'?'on':''}">SINGLE LAYOUT</button>
-        <button data-act="mode-multi" class="${mode==='multi'?'on':''}">PER-TYPE LAYOUTS</button>
+        <button data-act="mode-single" class="${ed.mode==='single'?'on':''}">SINGLE LAYOUT</button>
+        <button data-act="mode-multi" class="${ed.mode==='multi'?'on':''}">PER-TYPE LAYOUTS</button>
       </div>
-      <div id="ed-single-group" style="display:${mode==='single'?'block':'none'}">
-        <textarea id="ed-url" placeholder="https://example.com/watch/{TYPE_TV}/{TMDB}/{NEXT_S}/{NEXT_E}">${esc(single)}</textarea>
-      </div>
-      <div id="ed-multi-group" style="display:${mode==='multi'?'grid':'none'};gap:8px;">
-        <label class="ed-lbl">TV / SERIES LAYOUT</label>
-        <textarea id="ed-url-tv" placeholder="https://site.cc/watch/{TITLE_SLUG}-{TMDB}?type=tv&season={NEXT_S}&episode={NEXT_E}">${esc(u.tv||'')}</textarea>
-        <label class="ed-lbl">ANIME LAYOUT</label>
-        <textarea id="ed-url-anime" placeholder="https://site.cc/anime/watch/{TITLE_SLUG}-{ANILIST}?ep={NEXT_E}">${esc(u.anime||'')}</textarea>
-        <label class="ed-lbl">MOVIE LAYOUT</label>
-        <textarea id="ed-url-movie" placeholder="https://site.cc/watch/{TITLE_SLUG}-{TMDB}?type=movie">${esc(u.movie||'')}</textarea>
-        <label class="ed-lbl">DEFAULT FALLBACK (optional — used for types with no layout above)</label>
-        <textarea id="ed-url-default" placeholder="optional fallback template">${esc(u.default||'')}</textarea>
-      </div>
-      <textarea id="ed-backups" placeholder="Backup URL templates — one per line (optional)&#10;https://alt-domain.to/watch/{TYPE_TV}/{TMDB}/{NEXT_S}/{NEXT_E}">${esc((e.backups||[]).join('\n'))}</textarea>
+      ${ed.mode==='single'?`
+      <div class="ed-type">
+        <div class="ed-type-head">
+          <span class="ed-type-name">SHARED LAYOUT (all types)</span>
+          <span class="st-${singleSt.cls}">${esc(singleSt.txt)}</span>
+        </div>
+        <div class="ed-real">
+          <input type="text" class="ed-real-url" data-tk="single" value="${esc(ed.orig.single||'')}" placeholder="Paste a real URL to verify this shared template">
+          <button data-act="infer-type" data-tk="single">⚡ INFER</button>
+        </div>
+        <textarea id="ed-url" placeholder="https://example.com/watch/{TYPE_TV}/{TMDB}/{NEXT_S}/{NEXT_E}">${esc(ed.single)}</textarea>
+      </div>`:`
+      ${rows||'<div class="ed-cov">Tick the types this site supports above — a URL field appears for each one.</div>'}
+      <div class="ed-type">
+        <div class="ed-type-head"><span class="ed-type-name">DEFAULT FALLBACK (optional)</span></div>
+        <textarea id="ed-url-default" data-tk="default" placeholder="Used for types with no layout above">${esc(ed.multi.default||'')}</textarea>
+      </div>`}
+      <div class="ed-cov" id="ed-cov">${edCoverageHtml()}</div>
+      <textarea id="ed-backups" placeholder="Backup URL templates — one per line (optional)&#10;https://alt-domain.to/watch/{TYPE_TV}/{TMDB}/{NEXT_S}/{NEXT_E}">${esc(ed.backups)}</textarea>
       <div id="ed-prev"></div>
       <div class="ed-btns">
         <button data-act="save" class="primary">SAVE</button>
@@ -739,10 +834,8 @@ function editorHtml(entry){
 }
 
 function rowHtml(e){
-  const ghost=e.status==='dead';
-  const st=s=>e.status===s?'on':'';
-  const bc=(e.backups||[]).length;
-  const open=expandedRows.has(e.uid);
+  const ghost=e.status==='dead',st=s=>e.status===s?'on':'';
+  const bc=(e.backups||[]).length,open=expandedRows.has(e.uid);
   let html=`
   <div class="row ${ghost?'ghost':''}" id="row-${e.uid}" data-uid="${e.uid}">
     <span class="handle" draggable="true" title="Drag to reorder">≡</span>
@@ -758,7 +851,7 @@ function rowHtml(e){
     <span class="tags">${tagsHtml(e.tags)}</span>
     <div class="st">
       <button data-act="ok" class="s-ok ${st('ok')}" title="Alive — works">✓</button>
-      <button data-act="dead" class="s-dead ${st('dead')}" title="Dead — will be commented out on export">✗</button>
+      <button data-act="dead" class="s-dead ${st('dead')}" title="Dead — commented out on export">✗</button>
       <button data-act="changed" class="s-changed ${st('changed')}" title="Changed — needs a URL edit">~</button>
     </div>
     <div class="tests">
@@ -768,7 +861,7 @@ function rowHtml(e){
     </div>
     <div class="ops">
       ${bc?`<button data-act="toggle-backups" title="Show / hide backup domains">${open?'▾':'▸'} ${bc} ALT</button>`:''}
-      <button data-act="edit" title="Edit name / tags / rank / URL layouts / backups">EDIT</button>
+      <button data-act="edit" title="Edit name / tags / rank / layouts / backups">EDIT</button>
       <button data-act="up" title="Move up">▲</button>
       <button data-act="down" title="Move down">▼</button>
       <button data-act="del" title="Delete permanently (✗ keeps it commented instead)">🗑</button>
@@ -799,10 +892,9 @@ function backupRowsHtml(e){
 
 function render(){
   ['movie','tv','anime'].forEach(k=>{
-    const el=document.getElementById('sum-'+k);
-    el.textContent=expanded[k]?`▸ ${expanded[k].TYPE||'?'} · ${expanded[k].TITLE||'(no title)'}`:'— no signal —';
+    document.getElementById('sum-'+k).textContent=
+      expanded[k]?`▸ ${expanded[k].TYPE||'?'} · ${expanded[k].TITLE||'(no title)'}`:'— no signal —';
   });
-
   const total=state.entries.length;
   const dead=state.entries.filter(e=>e.status==='dead').length;
   const unchecked=state.entries.filter(e=>!e.status).length;
@@ -812,75 +904,68 @@ function render(){
 
   const list=document.getElementById('list');
   let html='';
-  if(state.editing==='NEW')html+=editorHtml(null);
+  if(state.editing&&ed)html+=editorHtml();
   const vis=visible();
-  if(!vis.length&&state.editing!=='NEW')html+='<div class="empty">// NO ENTRIES MATCH</div>';
+  if(!vis.length&&!html)html+='<div class="empty">// NO ENTRIES MATCH</div>';
   for(const e of vis){
-    html+=(state.editing===e.uid)?editorHtml(e):rowHtml(e);
+    html+=(state.editing===e.uid&&ed)?'':rowHtml(e);
   }
   list.innerHTML=html;
-  if(state.editing)updatePreview();
-}
-
-function currentEditorUrl(){
-  if(state.editorMode==='single'){
-    return document.getElementById('ed-url')?.value.trim()||'';
-  }
-  const o={};
-  ['tv','anime','movie','default'].forEach(k=>{
-    const v=document.getElementById('ed-url-'+k)?.value.trim();
-    if(v)o[k]=v;
-  });
-  return Object.keys(o).length?o:'';
+  if(state.editing&&ed)updatePreview();
 }
 
 function updatePreview(){
   const prev=document.getElementById('ed-prev');
-  if(!prev)return;
-  const urlVal=currentEditorUrl();
-  if(!urlVal){prev.innerHTML='resolved URL preview appears here once you type a template';return;}
-  const lines=[];
-  const tierParts=[];
+  if(!prev||!ed)return;
+  const urlVal=edUrlValue();
+  const cov=document.getElementById('ed-cov');
+  if(cov)cov.innerHTML=edCoverageHtml();
+  if(!urlVal){prev.innerHTML='resolved URL preview appears here once a layout exists';return;}
+  const lines=[],tierParts=[];
   [['MOVIE',expanded.movie,'movie'],['SERIES',expanded.tv,'tv'],['ANIME',expanded.anime,'anime']].forEach(([lbl,sig,tk])=>{
     const t=pickTemplate(urlVal,tk);
     if(t)tierParts.push(`${lbl} T${tierOfTemplate(t,tk)}`);
     if(sig){
-      if(!t){lines.push(`<b>${lbl}:</b> (no layout for this type — card will be hidden)`);return;}
+      if(!t){lines.push(`<b>${lbl}:</b> (no layout — card hidden for this type)`);return;}
       let u=resolveUrl(t,sig);
-      if(u.length>140)u=u.slice(0,140)+'…';
+      if(u.length>150)u=u.slice(0,150)+'…';
       lines.push(`<b>${lbl}:</b> ${esc(u)}`);
     }else lines.push(`<b>${lbl}:</b> (load signal to preview)`);
   });
-  if(tierParts.length)lines.push(`<b>AUTO TIER:</b> ${tierParts.join(' · ')}${document.getElementById('ed-malsync')?.checked?' · ◈ MALSYNC → T0':''}`);
+  if(tierParts.length)lines.push(`<b>AUTO TIER:</b> ${tierParts.join(' · ')}${ed.malsync?' · ◈ MALSYNC → T0':''}${typeof ed.tier==='number'?` · OVERRIDE T${ed.tier}`:''}`);
   prev.innerHTML=lines.join('<br>');
+}
+
+function refreshEdStatus(tk){
+  if(!ed)return;
+  const st=edStatus(tk);
+  const scope=tk==='single'
+    ?document.querySelector('.ed-real-url[data-tk="single"]')?.closest('.ed-type')
+    :document.getElementById('ed-url-'+tk)?.closest('.ed-type');
+  const badge=scope?.querySelector('.ed-type-head span:nth-child(2)');
+  if(badge){badge.textContent=st.txt;badge.className='st-'+st.cls;}
+  updatePreview();
 }
 
 /* ═══════════ ACTIONS ═══════════ */
 
 function findEntry(uid){return state.entries.find(e=>e.uid===uid);}
-
 function flashRow(uid){
   const el=document.getElementById('row-'+uid);
   if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');}
 }
-
 function setStatus(uid,newStatus){
   const e=findEntry(uid);if(!e)return;
-  const vis=visible();
-  const i=vis.findIndex(x=>x.uid===uid);
+  const vis=visible(),i=vis.findIndex(x=>x.uid===uid);
   const next=vis.slice(i+1).find(x=>!x.status);
   e.status=(e.status===newStatus)?(e.fromComment?'dead':null):newStatus;
   save();render();
   if(e.status&&next)flashRow(next.uid);
 }
-
 function move(uid,dir){
-  const vis=visible();
-  const i=vis.findIndex(x=>x.uid===uid);
-  const j=i+dir;
+  const vis=visible(),i=vis.findIndex(x=>x.uid===uid),j=i+dir;
   if(j<0||j>=vis.length)return;
-  const target=vis[j];
-  const arr=state.entries;
+  const target=vis[j],arr=state.entries;
   const from=arr.findIndex(x=>x.uid===uid);
   const [item]=arr.splice(from,1);
   const to=arr.findIndex(x=>x.uid===target.uid);
@@ -889,43 +974,78 @@ function move(uid,dir){
   document.getElementById('row-'+uid)?.scrollIntoView({block:'nearest'});
 }
 
-function saveEditor(){
-  const name=document.getElementById('ed-name').value.trim();
-  const url=currentEditorUrl();
-  const backups=document.getElementById('ed-backups').value.split('\n').map(s=>s.trim()).filter(Boolean);
-  const malsync=document.getElementById('ed-malsync').checked;
-  const tierSel=document.getElementById('ed-tier').value;
-  const tier=tierSel===''?null:parseInt(tierSel,10);
-  const tags=[];
-  if(document.getElementById('ed-anime').checked)tags.push('anime');
-  if(document.getElementById('ed-movies').checked)tags.push('movies');
-  if(document.getElementById('ed-series').checked)tags.push('series');
-  if(!name||!url){toast('⚠ name and at least one URL layout are required');return;}
-  if(!tags.length){toast('⚠ pick at least one tag');return;}
-  let uid;
-  if(state.editing==='NEW'){
-    uid='e'+(uidSeq++);
-    state.entries.push({uid,name,tags,url,backups,malsync,tier,status:null,fromComment:false,isNew:true,edited:false,opened:false});
-  }else{
-    const e=findEntry(state.editing);if(!e)return;
-    e.name=name;e.tags=tags;e.url=url;e.backups=backups;e.malsync=malsync;e.tier=tier;e.edited=true;uid=e.uid;
+function doInferType(tk){
+  const orig=(ed.orig[tk]||'').trim();
+  if(!/^https?:\/\//i.test(orig)){toast('paste the real URL into that row first');return;}
+  if(tk==='single'){
+    const best=inferBest(orig);
+    if(!best){toast('⚠ load at least one test signal first');return;}
+    ed.single=best.tpl;ed.singleType=best.T;
+    render();
+    toast(best.exact?`⚡ shared layout inferred from ${best.T} — round-trip EXACT`:`⚠ inferred from ${best.T} — check the preview`);
+    return;
   }
-  state.editing=null;
-  save();render();
-  flashRow(uid);
-  toast('saved to draft — remember to EXPORT when done');
+  const P=expanded[tk];
+  if(!P){toast(`⚠ load the ${tk} test signal first`);return;}
+  const tpl=inferTemplate(orig,P,tk);
+  ed.multi[tk]=tpl||orig;
+  edEnsureTag(tk);
+  render();
+  const st=inferStatus(ed.multi[tk],orig,P);
+  toast(st.cls==='ok'?`⚡ ${tk.toUpperCase()} layout inferred — round-trip EXACT`:`⚠ ${tk.toUpperCase()} inferred — ${st.txt}`);
+}
+
+function doInferQuick(){
+  const url=(ed.quickUrl||'').trim();
+  if(!/^https?:\/\//i.test(url)){toast('paste a real URL into QUICK INFER first');return;}
+  let T=ed.quickType;
+  if(T==='auto'){
+    const best=inferBest(url);
+    if(!best){toast('⚠ load test signals first');return;}
+    T=best.T;
+  }
+  const P=expanded[T];
+  if(!P){toast(`⚠ load the ${T} test signal first`);return;}
+  const tpl=inferTemplate(url,P,T)||url;
+  if(ed.mode==='single'){
+    ed.single=tpl;ed.singleType=T;ed.orig.single=url;
+  }else{
+    ed.multi[T]=tpl;ed.orig[T]=url;edEnsureTag(T);
+  }
+  render();
+  const st=inferStatus(tpl,url,P);
+  toast(st.cls==='ok'?`⚡ routed to ${T.toUpperCase()} — round-trip EXACT`:`⚠ routed to ${T.toUpperCase()} — ${st.txt}`);
+}
+
+function saveEditor(){
+  const url=edUrlValue();
+  const name=(ed.name||'').trim();
+  const backups=(ed.backups||'').split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!name||!url){toast('⚠ a name and at least one URL layout are required');return;}
+  if(!ed.tags.length){toast('⚠ tick at least one type (anime / movies / series)');return;}
+  let uid;
+  if(ed.uid==='NEW'){
+    uid='e'+(uidSeq++);
+    state.entries.push({uid,name,tags:ed.tags.slice(),url,backups,malsync:ed.malsync,tier:ed.tier,
+      status:null,fromComment:false,isNew:true,edited:false,opened:false});
+  }else{
+    const e=findEntry(ed.uid);if(!e)return;
+    e.name=name;e.tags=ed.tags.slice();e.url=url;e.backups=backups;e.malsync=ed.malsync;e.tier=ed.tier;e.edited=true;uid=e.uid;
+  }
+  const missing=ed.mode==='multi'?edWanted().filter(T=>!(ed.multi[T]||'').trim()&&!(ed.multi.default||'').trim()):[];
+  state.editing=null;ed=null;
+  save();render();flashRow(uid);
+  toast(missing.length?`saved — ⚠ no layout for ${missing.join(', ')} (card hidden there)`:'saved to draft — remember to EXPORT when done');
 }
 
 function autoRank(){
-  const order=['anime','movies','series','ms','generalist'];
-  const out=[];
+  const order=['anime','movies','series','ms','generalist'],out=[];
   for(const sec of order){
     const group=state.entries.filter(e=>sectionOf(e)===sec);
     group.sort((a,b)=>effTier(a)-effTier(b));
     out.push(...group);
   }
-  state.entries=out;
-  save();render();
+  state.entries=out;save();render();
   toast('⚡ auto-ranked by tier — drag to fine-tune, then EXPORT');
 }
 
@@ -934,17 +1054,14 @@ function autoRank(){
 function prettyName(d){
   return d.replace(/^www\./,'').split('.').slice(0,-1).join(' ').replace(/[-_]/g,' ').replace(/\b\w/g,c=>c.toUpperCase())||d;
 }
-
 function domainKnown(d){
   return state.entries.some(e=>{
     const ds=[...allTemplatesOf(e.url),...(e.backups||[]).flatMap(allTemplatesOf)].map(getDomain);
     return ds.includes(d);
   });
 }
-
 function runIntake(){
-  const cols=[['movie','in-movie'],['tv','in-tv'],['anime','in-anime']];
-  const groups={};
+  const cols=[['movie','in-movie'],['tv','in-tv'],['anime','in-anime']],groups={};
   for(const [T,id] of cols){
     const P=expanded[T];
     document.getElementById(id).value.split('\n').map(s=>s.trim()).filter(Boolean).forEach(line=>{
@@ -953,75 +1070,94 @@ function runIntake(){
       if(pi>0){name=line.slice(0,pi).trim();url=line.slice(pi+1).trim();}
       if(!/^https?:\/\//i.test(url))return;
       const d=getDomain(url);
-      if(!groups[d])groups[d]={domain:d,name:prettyName(d),types:{},dup:domainKnown(d)};
+      if(!groups[d]){const dup=domainKnown(d);groups[d]={domain:d,name:prettyName(d),types:{},want:[],pick:!dup,dup};}
       if(name)groups[d].name=name;
       const tpl=P?inferTemplate(url,P,T):null;
       groups[d].types[T]={orig:url,tpl:tpl||url};
+      if(!groups[d].want.includes(T))groups[d].want.push(T);
     });
   }
   intake=Object.values(groups);
   renderIntake();
-  toast(intake.length?`⚡ ${intake.length} site(s) inferred — review below`:'nothing to infer — paste URLs first');
+  toast(intake.length?`⚡ ${intake.length} site(s) inferred — tick every supported type, review, then ADD`:'nothing to infer — paste URLs first');
 }
-
+function intakeRowHtml(g,gi,T){
+  const d=g.types[T];
+  if(d&&d.tpl&&d.tpl.trim()){
+    const st=inferStatus(d.tpl,d.orig,expanded[T]);
+    return `
+    <div class="in-row">
+      <label>${T.toUpperCase()} TEMPLATE <span class="in-status ${st.cls}" id="in-st-${gi}-${T}">${esc(st.txt)}</span></label>
+      <textarea data-gi="${gi}" data-tk="${T}">${esc(d.tpl)}</textarea>
+      <div class="in-orig">${esc(d.orig)}</div>
+    </div>`;
+  }
+  return `
+  <div class="in-row in-need">
+    <label>${T.toUpperCase()} — URL NEEDED <span class="in-status warn">paste the real ${T} URL to infer accurately</span></label>
+    <div class="ed-real">
+      <input type="text" class="in-url" data-gi="${gi}" data-tk="${T}" value="${esc(d?d.orig:'')}" placeholder="paste the real ${T} URL (viewing your ${T} test media)">
+      <button class="in-infer" data-gi="${gi}" data-tk="${T}">⚡ INFER</button>
+    </div>
+    <div class="in-orig">observing this type fixes its token — sites that label anime as "tv" get {TYPE_TV}, not {TYPE}</div>
+  </div>`;
+}
 function renderIntake(){
   const box=document.getElementById('intake-review');
   document.getElementById('in-add').style.display=intake.length?'':'none';
   if(!intake.length){box.innerHTML='';return;}
   box.innerHTML=intake.map((g,gi)=>{
-    const rows=Object.entries(g.types).map(([T,d])=>{
-      const st=inferStatus(d.tpl,d.orig,expanded[T]);
-      return `
-      <div class="in-row">
-        <label>${T.toUpperCase()} TEMPLATE <span class="in-status ${st.cls}" id="in-st-${gi}-${T}">${st.txt}</span></label>
-        <textarea data-gi="${gi}" data-tk="${T}">${esc(d.tpl)}</textarea>
-        <div class="in-orig">${esc(d.orig)}</div>
-      </div>`;
-    }).join('');
+    const wants=TYPE_ORDER.map(T=>`<label><input type="checkbox" class="in-want" data-gi="${gi}" data-tk="${T}" ${g.want.includes(T)?'checked':''}> ${T}</label>`).join('');
+    const rows=TYPE_ORDER.filter(T=>g.want.includes(T)).map(T=>intakeRowHtml(g,gi,T)).join('');
     return `
-    <div class="in-group">
+    <div class="in-group" data-gi="${gi}">
       <div class="in-head">
-        <input type="checkbox" data-gi="${gi}" class="in-pick" ${g.dup?'':'checked'}>
-        <input type="text" data-gi="${gi}" class="in-name" value="${esc(g.name)}">
+        <input type="checkbox" class="in-pick" data-gi="${gi}" ${g.pick?'checked':''}>
+        <input type="text" class="in-name" data-gi="${gi}" value="${esc(g.name)}">
         <span class="in-domain">${esc(g.domain)}</span>
         ${g.dup?'<span class="in-dup">ALREADY IN MATRIX</span>':''}
       </div>
+      <div class="in-wants">${wants}</div>
       ${rows}
     </div>`;
   }).join('');
 }
-
+function syncIntake(){
+  document.querySelectorAll('#intake-review .in-group').forEach(grp=>{
+    const gi=parseInt(grp.dataset.gi,10),g=intake[gi];if(!g)return;
+    const nm=grp.querySelector('.in-name');if(nm)g.name=nm.value;
+    const pk=grp.querySelector('.in-pick');if(pk)g.pick=pk.checked;
+    const want=[];
+    grp.querySelectorAll('.in-want').forEach(cb=>{if(cb.checked)want.push(cb.dataset.tk);});
+    g.want=want;
+    want.forEach(T=>{if(!g.types[T])g.types[T]={orig:'',tpl:''};});
+    grp.querySelectorAll('textarea[data-tk]').forEach(ta=>{const T=ta.dataset.tk;if(g.types[T])g.types[T].tpl=ta.value;});
+    grp.querySelectorAll('.in-url').forEach(inp=>{const T=inp.dataset.tk;if(g.types[T])g.types[T].orig=inp.value;});
+  });
+}
 function addIntake(){
-  let added=0;
-  document.querySelectorAll('#intake-review .in-group').forEach((grp,gi)=>{
-    const pick=grp.querySelector('.in-pick');
-    if(!pick||!pick.checked)return;
-    const g=intake[gi];if(!g)return;
-    const name=grp.querySelector('.in-name').value.trim()||g.name;
-    const tpls={};
-    grp.querySelectorAll('textarea[data-tk]').forEach(ta=>{
-      const v=ta.value.trim();
-      if(v)tpls[ta.dataset.tk]=v;
-    });
-    const keys=Object.keys(tpls);
-    if(!keys.length)return;
-    const url=keys.length===1?tpls[keys[0]]:tpls;
+  syncIntake();
+  let added=0,skipped=0;
+  intake.forEach(g=>{
+    if(!g.pick)return;
+    const use=TYPE_ORDER.filter(T=>g.want.includes(T)&&g.types[T]&&g.types[T].tpl&&g.types[T].tpl.trim());
+    skipped+=g.want.filter(T=>!use.includes(T)).length;
+    if(!use.length)return;
+    const tpls={};use.forEach(T=>tpls[T]=g.types[T].tpl.trim());
+    const url=use.length===1?tpls[use[0]]:tpls;
     const tags=[];
-    if(keys.includes('movie'))tags.push('movies');
-    if(keys.includes('tv'))tags.push('series');
-    if(keys.includes('anime'))tags.push('anime');
-    state.entries.push({
-      uid:'e'+(uidSeq++),name,tags,url,backups:[],malsync:false,tier:null,
-      status:null,fromComment:false,isNew:true,edited:false,opened:false
-    });
+    if(use.includes('movie'))tags.push('movies');
+    if(use.includes('tv'))tags.push('series');
+    if(use.includes('anime'))tags.push('anime');
+    state.entries.push({uid:'e'+(uidSeq++),name:(g.name||'').trim()||prettyName(g.domain),tags,url,
+      backups:[],malsync:false,tier:null,status:null,fromComment:false,isNew:true,edited:false,opened:false});
     added++;
   });
-  if(!added){toast('nothing selected');return;}
-  intake=[];
-  renderIntake();
+  if(!added){toast('nothing selected (or selected sites have no templates)');return;}
+  intake=[];renderIntake();
   ['in-movie','in-tv','in-anime'].forEach(id=>document.getElementById(id).value='');
   save();render();
-  toast(`＋ ${added} site(s) added to draft — AUTO-RANK then EXPORT`);
+  toast(`＋ ${added} site(s) added${skipped?` · ${skipped} checked type(s) had no URL and were skipped`:''} — AUTO-RANK then EXPORT`);
 }
 
 /* ═══════════ EXPORT ═══════════ */
@@ -1043,23 +1179,18 @@ function siteText(s,dead){
     const keys=['tv','anime','movie','default'].filter(k=>typeof s.url[k]==='string'&&s.url[k]);
     Object.keys(s.url).forEach(k=>{if(!keys.includes(k)&&typeof s.url[k]==='string'&&s.url[k])keys.push(k);});
     urlField=`{\n${keys.map(k=>`      ${k}: ${q(s.url[k])}`).join(',\n')}\n    }`;
-  }else{
-    urlField=q(s.url);
-  }
+  }else urlField=q(s.url);
   const lines=[
     `    name: ${JSON.stringify(s.name)}`,
     `    tags: [${s.tags.map(t=>`"${t}"`).join(', ')}]`,
     `    url: ${urlField}`
   ];
-  if(s.backups&&s.backups.length){
-    lines.push(`    backups: [\n${s.backups.map(b=>`      ${q(b)}`).join(',\n')}\n    ]`);
-  }
+  if(s.backups&&s.backups.length)lines.push(`    backups: [\n${s.backups.map(b=>`      ${q(b)}`).join(',\n')}\n    ]`);
   if(s.malsync)lines.push('    malsync: true');
   if(typeof s.tier==='number')lines.push(`    tier: ${s.tier}`);
   const body=lines.join(',\n')+'\n';
   return dead?`  /*{\n${body}  },*/`:`  {\n${body}  },`;
 }
-
 function buildFile(){
   let out=(originalHeader||DEFAULT_HEADER)+'\n\n';
   for(const [key,banner] of SECTIONS){
@@ -1070,14 +1201,10 @@ function buildFile(){
   }
   return out+FOOTER;
 }
-
 function doExport(){
-  const text=buildFile();
-  const blob=new Blob([text],{type:'text/javascript'});
+  const blob=new Blob([buildFile()],{type:'text/javascript'});
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download='sites.js';
-  a.click();
+  a.href=URL.createObjectURL(blob);a.download='sites.js';a.click();
   URL.revokeObjectURL(a.href);
   const dead=state.entries.filter(e=>e.status==='dead').length;
   toast(`sites.js downloaded — ${state.entries.length-dead} active · ${dead} commented. Upload it to your host.`);
@@ -1090,7 +1217,7 @@ function toast(msg){
   const t=document.getElementById('toast');
   t.textContent=msg;t.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>t.classList.remove('show'),4000);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),4200);
 }
 
 /* ═══════════ EVENTS ═══════════ */
@@ -1103,50 +1230,26 @@ list.addEventListener('click',ev=>{
   const act=btn.dataset.act;
 
   if(act==='save'){saveEditor();return;}
-  if(act==='cancel'){state.editing=null;render();return;}
-  if(act==='infer'){
-    const url=document.getElementById('ed-infer-url').value.trim();
-    if(!url){toast('paste a real URL first');return;}
-    const best=inferBest(url);
-    if(!best){toast('⚠ load test signals first');return;}
-    if(state.editorMode==='multi'){
-      const el=document.getElementById('ed-url-'+best.T);
-      if(el)el.value=best.tpl;
-    }else{
-      document.getElementById('ed-url').value=best.tpl;
-    }
-    updatePreview();
-    toast(best.exact?`⚡ template inferred (${best.T}) — round-trip EXACT`:`⚠ inferred (${best.T}) — verify the preview`);
-    return;
-  }
+  if(act==='cancel'){state.editing=null;ed=null;render();return;}
+  if(act==='infer-quick'){doInferQuick();return;}
+  if(act==='infer-type'){doInferType(btn.dataset.tk);return;}
   if(act==='mode-single'||act==='mode-multi'){
     const newMode=act==='mode-single'?'single':'multi';
-    if(state.editorMode===newMode)return;
+    if(!ed||ed.mode===newMode)return;
     if(newMode==='multi'){
-      const single=document.getElementById('ed-url')?.value.trim();
-      ['tv','anime','movie'].forEach(k=>{
-        const el=document.getElementById('ed-url-'+k);
-        if(el&&!el.value.trim()&&single)el.value=single;
-      });
-    }else{
-      const el=document.getElementById('ed-url');
-      if(el&&!el.value.trim()){
-        const first=['tv','anime','movie','default'].map(k=>document.getElementById('ed-url-'+k)?.value.trim()).find(Boolean);
-        if(first)el.value=first;
-      }
+      const s=ed.single.trim();
+      ['tv','anime','movie'].forEach(k=>{if(!ed.multi[k].trim()&&s)ed.multi[k]=s;});
+    }else if(!ed.single.trim()){
+      const first=['tv','anime','movie','default'].map(k=>ed.multi[k].trim()).find(Boolean);
+      if(first){ed.single=first;ed.singleType=['tv','anime','movie','default'].find(k=>ed.multi[k].trim()===first)||'tv';}
     }
-    state.editorMode=newMode;
-    document.getElementById('ed-single-group').style.display=newMode==='single'?'block':'none';
-    document.getElementById('ed-multi-group').style.display=newMode==='multi'?'grid':'none';
-    document.querySelectorAll('.ed-mode button').forEach(b=>b.classList.toggle('on',b.dataset.act==='mode-'+newMode));
-    updatePreview();
+    ed.mode=newMode;render();
     return;
   }
 
   const row=btn.closest('[data-uid]');
   if(!row)return;
-  const uid=row.dataset.uid;
-  const e=findEntry(uid);
+  const uid=row.dataset.uid,e=findEntry(uid);
   if(!e)return;
   const bi=btn.dataset.bi!==undefined?parseInt(btn.dataset.bi,10):-1;
 
@@ -1158,8 +1261,7 @@ list.addEventListener('click',ev=>{
     render();
   }
   else if(act.startsWith('btest-')){
-    const k=act.slice(6);
-    const t=pickTemplate(e.backups[bi],k);
+    const k=act.slice(6),t=pickTemplate(e.backups[bi],k);
     if(!expanded[k]||!t)return;
     window.open(resolveUrl(t,expanded[k]),'_blank','noopener');
     e.opened=true;save();render();
@@ -1170,34 +1272,29 @@ list.addEventListener('click',ev=>{
     e.url=e.backups[bi];
     e.backups.splice(bi,1);
     e.backups.unshift(old);
-    e.edited=true;
-    save();render();
+    e.edited=true;save();render();
     toast(`⇧ ${getDomain(e.url)} is now primary — old primary kept as backup`);
   }
   else if(act==='bdel'){
     if(confirm(`Remove backup domain ${getDomain(e.backups[bi])}?`)){
-      e.backups.splice(bi,1);
-      e.edited=true;
-      save();render();
+      e.backups.splice(bi,1);e.edited=true;save();render();
     }
   }
   else if(act.startsWith('test-')){
-    const k=act.slice(5);
-    const t=pickTemplate(e.url,k);
+    const k=act.slice(5),t=pickTemplate(e.url,k);
     if(!expanded[k]||!t)return;
     window.open(resolveUrl(t,expanded[k]),'_blank','noopener');
     e.opened=true;save();render();
   }
   else if(act==='edit'){
-    state.editing=uid;
-    state.editorMode=isMulti(e.url)?'multi':'single';
-    render();
-    document.getElementById('ed-name')?.focus();
+    openEditor(e);render();
     document.getElementById('editor')?.scrollIntoView({block:'center'});
+    document.getElementById('ed-name')?.focus();
   }
   else if(act==='del'){
     if(confirm(`Remove "${e.name}" permanently?\n(Use ✗ instead to keep it commented out in the file.)`)){
       state.entries=state.entries.filter(x=>x.uid!==uid);
+      if(state.editing===uid){state.editing=null;ed=null;}
       save();render();
     }
   }
@@ -1206,58 +1303,93 @@ list.addEventListener('click',ev=>{
 });
 
 list.addEventListener('input',ev=>{
-  if(ev.target.id&&ev.target.id.startsWith('ed-url'))updatePreview();
-});
-list.addEventListener('change',ev=>{
-  if(ev.target.id==='ed-malsync'||ev.target.id==='ed-tier')updatePreview();
+  if(!ed)return;
+  const t=ev.target;
+  if(t.id==='ed-name'){ed.name=t.value;return;}
+  if(t.id==='ed-backups'){ed.backups=t.value;return;}
+  if(t.id==='ed-quick-url'){ed.quickUrl=t.value;return;}
+  if(t.classList.contains('ed-real-url')){
+    ed.orig[t.dataset.tk]=t.value;
+    refreshEdStatus(t.dataset.tk);
+    return;
+  }
+  if(t.id==='ed-url'){ed.single=t.value;refreshEdStatus('single');return;}
+  if(t.id&&t.id.startsWith('ed-url-')){
+    const k=t.id.slice(7);
+    ed.multi[k]=t.value;
+    refreshEdStatus(k);
+  }
 });
 
-/* drag & drop reorder */
+list.addEventListener('change',ev=>{
+  if(!ed)return;
+  const t=ev.target;
+  if(t.id==='ed-anime'||t.id==='ed-movies'||t.id==='ed-series'){
+    const tag=t.id.slice(3);
+    if(t.checked){if(!ed.tags.includes(tag))ed.tags.push(tag);}
+    else ed.tags=ed.tags.filter(x=>x!==tag);
+    render();return;
+  }
+  if(t.id==='ed-malsync'){ed.malsync=t.checked;updatePreview();return;}
+  if(t.id==='ed-tier'){ed.tier=t.value===''?null:parseInt(t.value,10);updatePreview();return;}
+  if(t.id==='ed-quick-type'){ed.quickType=t.value;return;}
+});
+
+/* drag & drop */
 list.addEventListener('dragstart',ev=>{
-  const handle=ev.target.closest('.handle');
-  if(!handle)return;
-  const row=handle.closest('[data-uid]');
-  dragUid=row.dataset.uid;
+  const handle=ev.target.closest('.handle');if(!handle)return;
+  dragUid=handle.closest('[data-uid]').dataset.uid;
   ev.dataTransfer.effectAllowed='move';
   ev.dataTransfer.setData('text/plain',dragUid);
 });
 list.addEventListener('dragover',ev=>{
   const row=ev.target.closest('.row');
   if(!row||row.dataset.uid===dragUid)return;
-  ev.preventDefault();
-  row.classList.add('drop-target');
+  ev.preventDefault();row.classList.add('drop-target');
 });
-list.addEventListener('dragleave',ev=>{
-  ev.target.closest('.row')?.classList.remove('drop-target');
-});
+list.addEventListener('dragleave',ev=>{ev.target.closest('.row')?.classList.remove('drop-target');});
 list.addEventListener('drop',ev=>{
   ev.preventDefault();
   const row=ev.target.closest('.row');
   if(!row||!dragUid||row.dataset.uid===dragUid)return;
-  const arr=state.entries;
-  const from=arr.findIndex(x=>x.uid===dragUid);
+  const arr=state.entries,from=arr.findIndex(x=>x.uid===dragUid);
   const [item]=arr.splice(from,1);
-  const to=arr.findIndex(x=>x.uid===row.dataset.uid);
-  arr.splice(to,0,item);
-  dragUid=null;
-  save();render();
+  arr.splice(arr.findIndex(x=>x.uid===row.dataset.uid),0,item);
+  dragUid=null;save();render();
 });
 list.addEventListener('dragend',()=>{
   dragUid=null;
   list.querySelectorAll('.drop-target').forEach(r=>r.classList.remove('drop-target'));
 });
 
-/* intake events */
-document.getElementById('btn-intake').addEventListener('click',()=>{
-  document.getElementById('intake').classList.toggle('show');
-});
+/* intake */
+const review=document.getElementById('intake-review');
+document.getElementById('btn-intake').addEventListener('click',()=>document.getElementById('intake').classList.toggle('show'));
 document.getElementById('in-run').addEventListener('click',runIntake);
 document.getElementById('in-add').addEventListener('click',addIntake);
-document.getElementById('intake-review').addEventListener('input',ev=>{
-  const ta=ev.target.closest('textarea[data-tk]');
-  if(!ta)return;
-  const gi=parseInt(ta.dataset.gi,10),T=ta.dataset.tk;
-  const g=intake[gi];if(!g||!g.types[T])return;
+review.addEventListener('change',ev=>{
+  if(!ev.target.closest('.in-want'))return;
+  syncIntake();renderIntake();
+});
+review.addEventListener('click',ev=>{
+  const b=ev.target.closest('.in-infer');if(!b)return;
+  syncIntake();
+  const gi=parseInt(b.dataset.gi,10),T=b.dataset.tk,g=intake[gi];
+  if(!g)return;
+  const P=expanded[T];
+  if(!P){toast(`⚠ load the ${T} test signal first`);return;}
+  const url=(g.types[T]?.orig||'').trim();
+  if(!/^https?:\/\//i.test(url)){toast('paste a real URL first');return;}
+  g.types[T]={orig:url,tpl:inferTemplate(url,P,T)||url};
+  renderIntake();
+  const st=inferStatus(g.types[T].tpl,url,P);
+  toast(st.cls==='ok'?`⚡ ${T} inferred — round-trip EXACT`:`⚠ ${T} inferred — ${st.txt}`);
+});
+review.addEventListener('input',ev=>{
+  const ta=ev.target.closest('textarea[data-tk]');if(!ta)return;
+  const gi=parseInt(ta.dataset.gi,10),T=ta.dataset.tk,g=intake[gi];
+  if(!g||!g.types[T])return;
+  g.types[T].tpl=ta.value;
   const st=inferStatus(ta.value.trim(),g.types[T].orig,expanded[T]);
   const el=document.getElementById(`in-st-${gi}-${T}`);
   if(el){el.textContent=st.txt;el.className='in-status '+st.cls;}
@@ -1280,7 +1412,7 @@ document.getElementById('btn-rank').addEventListener('click',()=>{
   autoRank();
 });
 document.getElementById('btn-add').addEventListener('click',()=>{
-  state.editing='NEW';state.editorMode='single';render();
+  openEditor(null);render();
   document.getElementById('editor')?.scrollIntoView({block:'center'});
   document.getElementById('ed-name')?.focus();
 });
@@ -1310,7 +1442,7 @@ document.getElementById('sig-save').addEventListener('click',()=>{
   state.signals.tv=document.getElementById('sig-tv').value.trim();
   state.signals.anime=document.getElementById('sig-anime').value.trim();
   expandSignals();save();render();
-  toast('test signals loaded — M / T / A buttons are live');
+  toast('test signals loaded — inference and M / T / A tests are live');
 });
 
 /* ═══════════ INIT ═══════════ */
