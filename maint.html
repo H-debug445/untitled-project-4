@@ -191,6 +191,8 @@
       box-shadow:0 0 22px rgba(0,255,255,.12),inset 0 0 22px rgba(0,255,255,.04);}
     .editor .panel-label{color:var(--cyan);}
     .ed-grid{display:grid;gap:9px;}
+    .ed-namerow{display:flex;gap:6px;flex-wrap:wrap;align-items:stretch;}
+    .ed-namerow input{flex:1;min-width:180px;}
     .ed-tags,.ed-rank{display:flex;gap:15px;font-size:.68em;letter-spacing:.1em;flex-wrap:wrap;align-items:center;}
     .ed-tags label,.ed-rank label{display:flex;gap:6px;align-items:center;cursor:pointer;}
     .ed-quick{display:flex;gap:6px;align-items:stretch;flex-wrap:wrap;border:1px dashed var(--line2);padding:9px;background:rgba(0,20,20,.4);}
@@ -273,7 +275,8 @@
     <div style="margin-top:11px;"><button id="sig-save" class="primary">LOAD SIGNALS</button></div>
     <div class="panel-note">
       Every type is verified against <b>its own signal</b>, so a movie URL carrying no season or episode is a pass, not a failure.<br>
-      Two levers make one template serve every type: <code>{!TYPE TV='/' ANIME='/' MOVIE=''}</code> emits literal text — including slashes — only where wanted, and <code>{!ID TV='NEXT_S'}</code> emits a value <i>only for the types listed</i>; every omitted type resolves empty. That is how a season can exist for TV yet vanish for anime and movies.
+      Two levers make one template serve every type: <code>{!TYPE TV='/' ANIME='/' MOVIE=''}</code> emits literal text — including slashes — only where wanted, and <code>{!ID TV='NEXT_S'}</code> emits a value <i>only for the types listed</i>; every omitted type resolves empty. That is how a season can exist for TV yet vanish for anime and movies.<br>
+      INFER also drafts the site name from the domain's brand label — <i>tatakai.me → Tatakai</i>, <i>watch.cinewave.qzz.io → Cinewave</i> — and never overwrites a name you typed.
     </div>
   </div>
 
@@ -290,7 +293,7 @@
       </div>
       <div>
         <label>ANIME URLs</label>
-        <textarea id="in-anime" placeholder="https://nexa.mov/watch/anilist/1535/e1?src=search"></textarea>
+        <textarea id="in-anime" placeholder="https://tatakai.me/watch/1535?ep=1"></textarea>
       </div>
     </div>
     <div style="margin-top:11px;display:flex;gap:8px;flex-wrap:wrap;">
@@ -434,6 +437,62 @@ function getDomain(u){
 }
 function esc(s){
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ═══════════ NAME DRAFTER ═══════════ */
+
+const MULTI_SUFFIX=new Set([
+  'co.uk','org.uk','me.uk','ac.uk','gov.uk','ltd.uk','plc.uk','net.uk','sch.uk',
+  'com.au','net.au','org.au','edu.au','gov.au','id.au',
+  'co.jp','ne.jp','or.jp','ac.jp','go.jp','co.nz','net.nz','org.nz','ac.nz',
+  'co.za','org.za','net.za','ac.za','co.in','net.in','org.in','ac.in',
+  'co.kr','or.kr','ne.kr','re.kr','co.id','web.id','or.id','my.id','biz.id','sch.id','go.id',
+  'com.br','net.br','org.br','com.mx','com.ar','net.ar','org.ar',
+  'com.tr','net.tr','org.tr','com.sg','com.hk','com.tw','com.cn','net.cn','org.cn',
+  'com.pl','net.pl','org.pl','com.ru','net.ru','org.ru','pp.ua','com.ua',
+  'com.my','com.ph','com.vn','co.th','or.th','ac.th','com.pk','com.bd','com.sa',
+  'com.eg','com.ng','com.ke','co.ke','com.gh','com.ma','com.dz','com.tn','com.ly',
+  'co.il','org.il','net.il','ac.il','com.gr','com.pt','com.es','com.it','co.it',
+  'com.de','com.fr','com.be','com.nl','com.dk','com.se','com.no','com.fi',
+  'com.cz','com.ro','com.hu','com.bg','com.hr','com.sk','com.si','com.lt','com.lv',
+  'com.ee','com.ie','com.is','com.cy','com.mt','com.pe','com.co','com.ve','com.ec',
+  'com.uy','com.py','com.bo','com.do','com.gt','com.pa','com.np','com.lk','com.kh',
+  'com.mm','com.qa','com.kw','com.bh','com.om','com.jo','com.lb','com.cy',
+  'pages.dev','workers.dev','vercel.app','netlify.app','github.io','gitlab.io',
+  'qzz.io','lfmx.app','freebuff.app','herokuapp.com','onrender.com','railway.app',
+  'fly.dev','web.app','firebaseapp.com','eu.org','us.kg','uk.com','us.com'
+]);
+function brandLabel(host){
+  const L=String(host||'').toLowerCase().replace(/^www\./,'').split('.').filter(Boolean);
+  if(!L.length)return'';
+  if(L.length===1)return L[0];
+  let idx=L.length-2;
+  if(L.length>=3&&MULTI_SUFFIX.has(L.slice(-2).join('.')))idx=L.length-3;
+  return L[Math.max(0,idx)];
+}
+function prettyName(d){
+  const b=brandLabel(d);
+  return b?b.charAt(0).toUpperCase()+b.slice(1):String(d||'');
+}
+function draftNameFromUrl(u){
+  const host=getDomain(u);
+  return host?prettyName(host):'';
+}
+function edAnyUrl(){
+  if(!ed)return'';
+  const cands=[ed.orig.tv,ed.orig.anime,ed.orig.movie,ed.orig.single,ed.quickUrl,
+    ed.single,ed.multi.tv,ed.multi.anime,ed.multi.movie,ed.multi.default];
+  return(cands.find(v=>typeof v==='string'&&/^https?:\/\//i.test(v.trim()))||'').trim();
+}
+function edDraftName(force){
+  if(!ed)return null;
+  if(!force&&(ed.name||'').trim())return null;
+  const u=edAnyUrl();
+  if(!u)return null;
+  const n=draftNameFromUrl(u);
+  if(!n)return null;
+  ed.name=n;
+  return n;
 }
 
 /* ═══════════ PER-TYPE INFERENCE ═══════════ */
@@ -626,8 +685,6 @@ function splitTokens(tk){
   chunks.push(tk.slice(last));
   return{chunks,markers};
 }
-/* Emit one value slot. A token wanted by only some types is scoped with {!ID},
-   whose omitted keys resolve empty — that is how season can exist for TV yet vanish elsewhere. */
 function valuePiece(kind,having,entries,rawOf,ref){
   const others=entries.filter(e=>!having.includes(e));
   const obsOf=e=>resolveTok(rawOf(e),e.P);
@@ -1195,7 +1252,10 @@ function editorHtml(){
   <div class="editor" id="editor">
     <div class="panel-label">// ${ed.uid==='NEW'?'ADD NEW SITE':'EDIT SITE'} — tick the types it supports, paste each type's REAL URL, then SOLVE the parts into the fewest layouts</div>
     <div class="ed-grid">
-      <input type="text" id="ed-name" placeholder="Display name" value="${esc(ed.name)}">
+      <div class="ed-namerow">
+        <input type="text" id="ed-name" placeholder="Display name — drafted from the domain when you INFER" value="${esc(ed.name)}">
+        <button data-act="draft-name" title="Regenerate the name from the domain's brand label">↻ NAME</button>
+      </div>
       <div class="ed-tags">
         <label><input type="checkbox" id="ed-anime" ${ed.tags.includes('anime')?'checked':''}> anime</label>
         <label><input type="checkbox" id="ed-movies" ${ed.tags.includes('movies')?'checked':''}> movies</label>
@@ -1385,21 +1445,24 @@ function move(uid,dir){
 function doInferType(tk){
   const orig=(ed.orig[tk]||'').trim();
   if(!/^https?:\/\//i.test(orig)){toast('paste the real URL into that row first');return;}
+  let named=null;
   if(tk==='single'){
     const best=inferBest(orig);
     if(!best){toast('⚠ load at least one test signal first');return;}
     ed.single=best.tpl;ed.singleType=best.T;ed.solver=null;
+    named=edDraftName(false);
     render();
-    toast(best.exact?`⚡ shared layout inferred from ${best.T} — round-trip EXACT`:`⚠ inferred from ${best.T} — check the preview`);
+    toast((best.exact?`⚡ shared layout inferred from ${best.T} — round-trip EXACT`:`⚠ inferred from ${best.T} — check the preview`)+(named?` · named “${named}”`:''));
     return;
   }
   const P=expanded[tk];
   if(!P){toast(`⚠ load the ${tk} test signal first`);return;}
   ed.multi[tk]=inferTemplate(orig,P,tk)||orig;
   edEnsureTag(tk);ed.solver=null;
+  named=edDraftName(false);
   render();
   const st=inferStatus(ed.multi[tk],orig,P);
-  toast(st.cls==='ok'?`⚡ ${tk.toUpperCase()} layout inferred — round-trip EXACT`:`⚠ ${tk.toUpperCase()} inferred — ${st.txt}`);
+  toast((st.cls==='ok'?`⚡ ${tk.toUpperCase()} layout inferred — round-trip EXACT`:`⚠ ${tk.toUpperCase()} inferred — ${st.txt}`)+(named?` · named “${named}”`:''));
 }
 function doInferQuick(){
   const url=(ed.quickUrl||'').trim();
@@ -1416,21 +1479,24 @@ function doInferQuick(){
   if(ed.mode==='single'){ed.single=tpl;ed.singleType=T;ed.orig.single=url;}
   else{ed.multi[T]=tpl;ed.orig[T]=url;edEnsureTag(T);}
   ed.solver=null;
+  const named=edDraftName(false);
   render();
   const st=inferStatus(tpl,url,P);
-  toast(st.cls==='ok'?`⚡ routed to ${T.toUpperCase()} — round-trip EXACT`:`⚠ routed to ${T.toUpperCase()} — ${st.txt}`);
+  toast((st.cls==='ok'?`⚡ routed to ${T.toUpperCase()} — round-trip EXACT`:`⚠ routed to ${T.toUpperCase()} — ${st.txt}`)+(named?` · named “${named}”`:''));
 }
 function doSolveEditor(){
   const entries=edSolverEntries();
   if(entries.length<2){toast('paste real URLs for at least 2 tagged types first');return;}
   entries.forEach(e=>{if(!ed.multi[e.T])ed.multi[e.T]=e.tpl;});
   ed.solver=solveUnified(entries);
+  const named=edDraftName(false);
   render();
   document.querySelector('.solver')?.scrollIntoView({block:'center',behavior:'smooth'});
   const r=ed.solver;
-  toast(r.kind==='shared'?`🧩 one shared template satisfies all ${entries.length} URLs`
+  const base=r.kind==='shared'?`🧩 one shared template satisfies all ${entries.length} URLs`
     :r.kind==='hybrid'?`🧩 ${r.shared.join('+').toUpperCase()} share one template · ${r.overrides.join(', ').toUpperCase()} override`
-    :`🧩 ${r.reason}`);
+    :`🧩 ${r.reason}`;
+  toast(base+(named?` · named “${named}”`:''));
 }
 function applySolved(){
   if(!ed||!ed.solver)return;
@@ -1445,6 +1511,7 @@ function applySolved(){
     Object.entries(r.url).forEach(([k,v])=>{if(k in ed.multi)ed.multi[k]=v;});
   }
   ed.solver=null;
+  edDraftName(false);
   render();
   toast('✓ applied — every supplied URL still reproduces exactly');
 }
@@ -1462,19 +1529,23 @@ function editSegCell(scope,gi,T,col,val){
   const tpl=P?(inferTemplate(url,P,T)||url):url;
   if(scope==='ed'){
     ed.orig[T]=url;ed.multi[T]=tpl;edEnsureTag(T);
+    edDraftName(false);
     ed.solver=solveUnified(edSolverEntries());
     render();
   }else{
     const g=intake[gi];
     g.types[T]={orig:url,tpl};
     if(!g.want.includes(T))g.want.push(T);
+    if(!(g.name||'').trim())g.name=prettyName(g.domain);
     solveGroup(g);
     renderIntake();
   }
   toast(`part updated for ${T.toUpperCase()} — re-solved`);
 }
 function saveEditor(){
-  const url=edUrlValue(),name=(ed.name||'').trim();
+  const url=edUrlValue();
+  const drafted=edDraftName(false);
+  const name=(ed.name||'').trim();
   const backups=(ed.backups||'').split('\n').map(s=>s.trim()).filter(Boolean);
   if(!name||!url){toast('⚠ a name and at least one URL layout are required');return;}
   if(!ed.tags.length){toast('⚠ tick at least one type (anime / movies / series)');return;}
@@ -1490,7 +1561,8 @@ function saveEditor(){
   const missing=ed.mode==='multi'?edWanted().filter(T=>!(ed.multi[T]||'').trim()&&!(ed.multi.default||'').trim()):[];
   state.editing=null;ed=null;
   save();render();flashRow(uid);
-  toast(missing.length?`saved — ⚠ no layout for ${missing.join(', ')} (card hidden there)`:'saved to draft — remember to EXPORT when done');
+  const note=drafted?` · named “${drafted}”`:'';
+  toast(missing.length?`saved${note} — ⚠ no layout for ${missing.join(', ')} (card hidden there)`:`saved to draft${note} — remember to EXPORT when done`);
 }
 function autoRank(){
   const order=['anime','movies','series','ms','generalist'],out=[];
@@ -1505,9 +1577,6 @@ function autoRank(){
 
 /* ═══════════ BULK INTAKE ═══════════ */
 
-function prettyName(d){
-  return d.replace(/^www\./,'').split('.').slice(0,-1).join(' ').replace(/[-_]/g,' ').replace(/\b\w/g,c=>c.toUpperCase())||d;
-}
 function domainKnown(d){
   return state.entries.some(e=>{
     const ds=[...allTemplatesOf(e.url),...(e.backups||[]).flatMap(allTemplatesOf)].map(getDomain);
@@ -1551,11 +1620,11 @@ function runIntake(){
   renderIntake();
   const shared=intake.filter(g=>g.solver&&g.solver.kind==='shared').length;
   const hyb=intake.filter(g=>g.solver&&g.solver.kind==='hybrid').length;
-  toast(intake.length?`⚡ ${intake.length} site(s) · 🧩 ${shared} fully shared · ${hyb} shared+override`:'nothing to infer — paste URLs first');
+  toast(intake.length?`⚡ ${intake.length} site(s) named & inferred · 🧩 ${shared} fully shared · ${hyb} shared+override`:'nothing to infer — paste URLs first');
 }
 function solveAllIntake(){
   syncIntake();
-  intake.forEach(solveGroup);
+  intake.forEach(g=>{if(!(g.name||'').trim())g.name=prettyName(g.domain);solveGroup(g);});
   renderIntake();
   const shared=intake.filter(g=>g.solver&&g.solver.kind==='shared').length;
   const hyb=intake.filter(g=>g.solver&&g.solver.kind==='hybrid').length;
@@ -1596,6 +1665,7 @@ function renderIntake(){
       <div class="in-head">
         <input type="checkbox" class="in-pick" data-gi="${gi}" ${g.pick?'checked':''}>
         <input type="text" class="in-name" data-gi="${gi}" value="${esc(g.name)}">
+        <button class="in-rename" data-gi="${gi}" title="Regenerate the name from the domain">↻</button>
         <span class="in-domain">${esc(g.domain)}</span>
         ${badge}
         ${g.dup?'<span class="in-dup">ALREADY IN MATRIX</span>':''}
@@ -1728,6 +1798,12 @@ list.addEventListener('click',ev=>{
   const act=btn.dataset.act;
   if(act==='save'){saveEditor();return;}
   if(act==='cancel'){state.editing=null;ed=null;render();return;}
+  if(act==='draft-name'){
+    const n=edDraftName(true);
+    render();
+    toast(n?`↻ name drafted from domain — “${n}”`:'⚠ paste a real URL first so the domain is known');
+    return;
+  }
   if(act==='infer-quick'){doInferQuick();return;}
   if(act==='infer-type'){doInferType(btn.dataset.tk);return;}
   if(act==='solve'||act==='resolve'){doSolveEditor();return;}
@@ -1869,11 +1945,22 @@ review.addEventListener('change',ev=>{
   }
 });
 review.addEventListener('click',ev=>{
+  const rn=ev.target.closest('.in-rename');
+  if(rn){
+    syncIntake();
+    const g=intake[parseInt(rn.dataset.gi,10)];
+    if(!g)return;
+    g.name=prettyName(g.domain);
+    renderIntake();
+    toast(`↻ name drafted — “${g.name}”`);
+    return;
+  }
   const sb=ev.target.closest('.in-solve');
   if(sb){
     syncIntake();
     const g=intake[parseInt(sb.dataset.gi,10)];
     if(!g)return;
+    if(!(g.name||'').trim())g.name=prettyName(g.domain);
     solveGroup(g);
     if(!g.solver){toast('paste real URLs for at least 2 types on this site first');return;}
     renderIntake();
@@ -1892,6 +1979,7 @@ review.addEventListener('click',ev=>{
   const url=(g.types[T]?.orig||'').trim();
   if(!/^https?:\/\//i.test(url)){toast('paste a real URL first');return;}
   g.types[T]={orig:url,tpl:inferTemplate(url,P,T)||url};
+  if(!(g.name||'').trim())g.name=prettyName(g.domain);
   solveGroup(g);
   renderIntake();
   const st=inferStatus(g.types[T].tpl,url,P);
