@@ -37,9 +37,11 @@
 
     .panel{border:1px dashed var(--g3);padding:14px;margin-bottom:14px;background:var(--surface);}
     .panel-label{font-size:.66em;letter-spacing:.26em;color:var(--g4);margin-bottom:11px;line-height:1.8;}
-    .panel-note{font-size:.6em;color:var(--g3);letter-spacing:.06em;line-height:1.85;margin-top:9px;
+    .panel-note{font-size:.6em;color:var(--g3);letter-spacing:.06em;line-height:1.9;margin-top:9px;
       border-left:2px solid var(--g2);padding-left:9px;}
     .panel-note b{color:var(--amber);}
+    .panel-note i{color:var(--cyan);font-style:normal;}
+    .panel-note code{color:var(--violet);}
 
     .sig-grid,.in-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(258px,1fr));gap:11px;}
     .sig label,.in-cols label{font-size:.6em;letter-spacing:.2em;color:var(--g3);display:block;margin-bottom:5px;}
@@ -107,19 +109,22 @@
     .sb-ok{color:var(--g5);border-color:var(--g5);}
     .sb-part{color:var(--cyan);border-color:var(--cyan);}
     .sb-no{color:var(--amber);border-color:#664400;}
-    .solver-code{font-size:.62em;line-height:1.75;word-break:break-all;color:var(--g6);
-      border:1px dashed #3a2a55;padding:9px;background:rgba(0,0,0,.5);max-height:170px;overflow:auto;}
-    .solver-code .k{color:var(--violet);}
+    .solver-code{font-size:.62em;line-height:1.8;word-break:break-all;color:var(--g6);
+      border:1px dashed #3a2a55;padding:9px;background:rgba(0,0,0,.5);max-height:190px;overflow:auto;}
     .solver-checks{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:.6em;letter-spacing:.08em;}
     .sc-ok{color:var(--g5);}
     .sc-bad{color:var(--red);}
-    .solver-note{font-size:.58em;color:var(--g3);line-height:1.8;margin-top:8px;border-left:2px solid #3a2a55;padding-left:9px;}
+    .solver-note{font-size:.58em;color:var(--g3);line-height:1.85;margin-top:8px;border-left:2px solid #3a2a55;padding-left:9px;}
     .solver-note b{color:var(--amber);}
     .solver-note i{color:var(--cyan);font-style:normal;}
+    .solver-note code{color:var(--violet);}
     .solver-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;}
     .solver-diff{font-size:.55em;color:#7a5aa0;word-break:break-all;line-height:1.7;margin-top:5px;}
     .choice{display:flex;gap:14px;font-size:.62em;letter-spacing:.1em;margin-top:9px;flex-wrap:wrap;}
     .choice label{display:flex;gap:6px;align-items:center;cursor:pointer;color:var(--g4);}
+    .legend{font-size:.55em;color:#6a5a88;line-height:1.9;margin-top:9px;border-top:1px dashed #3a2a55;padding-top:8px;}
+    .legend code{color:var(--violet);}
+    .legend b{color:var(--g4);}
 
     .segwrap{margin-top:10px;border:1px dashed #3a2a55;padding:9px;background:rgba(0,0,0,.35);overflow-x:auto;}
     .segtitle{font-size:.58em;letter-spacing:.22em;color:var(--violet);margin-bottom:7px;}
@@ -131,7 +136,7 @@
     table.seg td:first-child{font-size:.55em;color:var(--g3);letter-spacing:.12em;white-space:nowrap;}
     table.seg input[type=text]{font-size:.68em;padding:5px 7px;background:rgba(0,18,0,.7);}
     table.seg input.absent{border-style:dashed;border-color:#4a3a66;color:#6a5a88;}
-    .seghint{font-size:.55em;color:#6a5a88;line-height:1.7;margin-top:7px;}
+    .seghint{font-size:.55em;color:#6a5a88;line-height:1.8;margin-top:7px;}
 
     .row{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);
       margin-bottom:4px;background:var(--surface);flex-wrap:wrap;transition:border-color .13s,background .13s;}
@@ -251,22 +256,25 @@
     <div class="sig-grid">
       <div class="sig">
         <label>MOVIE SIGNAL URL</label>
-        <input type="text" id="sig-movie" placeholder="https://.../index.html?t=Inception&type=movie&tm=27205&im=tt1375666">
+        <input type="text" id="sig-movie" placeholder="https://.../index.html?t=Inception&type=movie&tm=545611&im=tt1375666">
         <div class="sig-sum" id="sum-movie">— no signal —</div>
       </div>
       <div class="sig">
         <label>SERIES SIGNAL URL</label>
-        <input type="text" id="sig-tv" placeholder="https://.../index.html?t=Breaking+Bad&type=tv&tm=1396&ns=1&ne=1">
+        <input type="text" id="sig-tv" placeholder="https://.../index.html?t=Breaking+Bad&type=tv&tm=60574&ns=1&ne=1">
         <div class="sig-sum" id="sum-tv">— no signal —</div>
       </div>
       <div class="sig">
         <label>ANIME SIGNAL URL</label>
-        <input type="text" id="sig-anime" placeholder="https://.../index.html?t=Attack+on+Titan&type=anime&al=16498&ne=1">
+        <input type="text" id="sig-anime" placeholder="https://.../index.html?t=Death+Note&type=anime&al=1535&ns=1&ne=1">
         <div class="sig-sum" id="sum-anime">— no signal —</div>
       </div>
     </div>
     <div style="margin-top:11px;"><button id="sig-save" class="primary">LOAD SIGNALS</button></div>
-    <div class="panel-note">Each type is verified against <b>its own signal</b>. A movie URL carries no season or episode — those tokens are meant to resolve empty there, and that is a pass. If a type's signal carries a season but its URL omits it, no single token can hide it — the solver then shares what it can and keeps that type as an override.</div>
+    <div class="panel-note">
+      Every type is verified against <b>its own signal</b>, so a movie URL carrying no season or episode is a pass, not a failure.<br>
+      Two levers make one template serve every type: <code>{!TYPE TV='/' ANIME='/' MOVIE=''}</code> emits literal text — including slashes — only where wanted, and <code>{!ID TV='NEXT_S'}</code> emits a value <i>only for the types listed</i>; every omitted type resolves empty. That is how a season can exist for TV yet vanish for anime and movies.
+    </div>
   </div>
 
   <div class="panel" id="intake">
@@ -461,7 +469,7 @@ function bareSE(pathStr,T,P){
   }
   assign.sort((a,b)=>b[0].i-a[0].i);
   let out=pathStr;
-  for(const [r,tok] of assign)out=out.slice(0,r.i)+tok+out.slice(r.i+r.v.length);
+  for(const[r,tok]of assign)out=out.slice(0,r.i)+tok+out.slice(r.i+r.v.length);
   return out;
 }
 function inferTemplate(rawUrl,P,T){
@@ -483,7 +491,7 @@ function inferTemplate(rawUrl,P,T){
   if(P.TITLE_ROMANJI)add(encodeURIComponent(P.TITLE_ROMANJI),'{TITLE_ROMANJI}');
   add(P.TITLE,'{TITLE}');add(P.YEAR,'{YEAR}');
   pairs.sort((a,b)=>b[0].length-a[0].length);
-  for(const [val,tok] of pairs){
+  for(const[val,tok]of pairs){
     const ev=val.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
     const re=/^\d+$/.test(val)?new RegExp('(?<![0-9A-Za-z])'+ev+'(?![0-9A-Za-z])','g'):new RegExp(ev,'g');
     rest=rest.replace(re,tok);
@@ -502,7 +510,7 @@ function inferTemplate(rawUrl,P,T){
 function inferBest(url){
   const cands=[['tv',expanded.tv],['anime',expanded.anime],['movie',expanded.movie]].filter(x=>x[1]);
   let best=null;
-  for(const [T,P] of cands){
+  for(const[T,P]of cands){
     const tpl=inferTemplate(url,P,T);
     if(!tpl)continue;
     const exact=resolveUrl(tpl,P)===url.trim();
@@ -519,7 +527,7 @@ function inferStatus(tpl,orig,P){
   return{cls:'warn',txt:'⚠ CHECK — resolves differently'};
 }
 
-/* ═══════════ TOKEN / PART SOLVER ═══════════ */
+/* ═══════════ PART SOLVER ═══════════ */
 
 const ID_KEYS=new Set(['TMDB','IMDB','ANILIST','IMDB_MAL','KITSU','TVDB','TVDB_SLUG','TVDB_EP_ID','SIMKL_ID']);
 const EP_KEYS=new Set(['NEXT_E','NEXT_EE','NEXT_E01','E','EE','E01','EPISODE1','EPISODE_DASH']);
@@ -529,7 +537,8 @@ const CANDIDATES={
   season:['NEXT_S','NEXT_SS','NEXT_S01','S','SS','S01','SEASON1'],
   episode:['NEXT_E','NEXT_EE','NEXT_E01','E','EE','E01','EPISODE1'],
   title:['TITLE_SLUG','TITLE_ROMANJI_SLUG','TITLE_UNDERSCORE','TITLE_PLUS','TITLE_ROMANJI_PLUS','TITLE','TITLE_ROMANJI'],
-  year:['YEAR']
+  year:['YEAR'],
+  id:['TMDB','ANILIST','IMDB','IMDB_MAL','KITSU','TVDB','TVDB_SLUG','TVDB_EP_ID','SIMKL_ID']
 };
 const KEY_OF={tv:'TV',anime:'ANIME',movie:'MOVIE'};
 const PROVIDER_WORDS=['tmdb','anilist','imdb','mal','kitsu','tvdb','simkl','anidb','sid'];
@@ -550,12 +559,11 @@ function tokKind(raw){
 const qv=v=>String(v).includes("'")?`"${v}"`:`'${v}'`;
 function typeMapFor(vals){
   const parts=['tv','anime','movie'].filter(T=>vals[T]!==undefined).map(T=>`${KEY_OF[T]}=${qv(vals[T])}`);
-  if(!parts.length)return'';
-  return'{!TYPE '+parts.join(' ')+'}';
+  return parts.length?'{!TYPE '+parts.join(' ')+'}':'';
 }
 function idMapFor(vals){
   const parts=['tv','anime','movie'].filter(T=>vals[T]!==undefined).map(T=>`${KEY_OF[T]}=${qv(vals[T])}`);
-  return'{!ID '+parts.join(' ')+'}';
+  return parts.length?'{!ID '+parts.join(' ')+'}':'';
 }
 function splitUrl(url){
   const m=String(url).trim().match(/^(https?:\/\/[^\/?#]+)([\s\S]*)$/i);
@@ -618,10 +626,35 @@ function splitTokens(tk){
   chunks.push(tk.slice(last));
   return{chunks,markers};
 }
+/* Emit one value slot. A token wanted by only some types is scoped with {!ID},
+   whose omitted keys resolve empty — that is how season can exist for TV yet vanish elsewhere. */
+function valuePiece(kind,having,entries,rawOf,ref){
+  const others=entries.filter(e=>!having.includes(e));
+  const obsOf=e=>resolveTok(rawOf(e),e.P);
+  const base=CANDIDATES[kind]||[rawOf(ref).toUpperCase()];
+  let common=null;
+  for(const c of base){
+    if(having.every(e=>resolveTok(c,e.P)===obsOf(e))){common=c;break;}
+  }
+  const cased=v=>kind==='id'?v.toLowerCase():v.toUpperCase();
+  if(common){
+    const leaks=others.some(e=>resolveTok(common,e.P)!=='');
+    if(!others.length||!leaks)return'{'+common+'}';
+    const m={};having.forEach(e=>{m[e.T]=cased(common);});
+    return idMapFor(m);
+  }
+  const m={};
+  for(const e of having){
+    const list=[rawOf(e).toUpperCase(),...base];
+    const found=list.find(c=>resolveTok(c,e.P)===obsOf(e));
+    if(!found)return null;
+    m[e.T]=cased(found);
+  }
+  return idMapFor(m);
+}
 function solveColumn(cores,entries){
   const has=T=>cores[T]!==null&&cores[T]!==undefined;
   const present=entries.filter(e=>has(e.T));
-  const absent=entries.filter(e=>!has(e.T));
   if(!present.length)return{ok:true,expr:''};
   const dec={};
   present.forEach(e=>{dec[e.T]=splitTokens(tokenizedCore(cores[e.T],e.P,e.T));});
@@ -632,7 +665,7 @@ function solveColumn(cores,entries){
   for(const e of present){
     if(e.T===ref.T){align[e.T]=refKinds.map((_,i)=>i);continue;}
     const al=alignSeq(refKinds,dec[e.T].markers.map(tokKind),(a,b)=>a===b);
-    if(al.insertions>0)return{ok:false,reason:'this part carries extra structure in one type'};
+    if(al.insertions>0)return{ok:false,reason:'this part carries extra values in one type that the others do not have'};
     align[e.T]=al.map;
   }
   const nM=refKinds.length;
@@ -654,43 +687,29 @@ function solveColumn(cores,entries){
     const vals={};
     entries.forEach(e=>{vals[e.T]=gaps[e.T]?gaps[e.T][k]:'';});
     const uniq=new Set(entries.map(e=>vals[e.T]));
-    if(uniq.size===1)expr+=vals[entries[0].T];
-    else expr+=typeMapFor(vals);
+    expr+=uniq.size===1?vals[entries[0].T]:typeMapFor(vals);
     if(k>=nM)break;
     const kind=refKinds[k];
     const having=present.filter(e=>align[e.T][k]>=0);
-    const others=entries.filter(e=>!having.includes(e));
     const rawOf=e=>dec[e.T].markers[align[e.T][k]];
-    let chosen=null;
-    if(kind==='id'){
-      const params=having.map(e=>rawOf(e).toUpperCase());
-      if(params.length&&params.every(p=>p===params[0])&&!params[0].startsWith('!')){
-        if(others.every(e=>resolveTok(params[0],e.P)===''))chosen='{'+params[0]+'}';
-      }
-      if(!chosen){
-        const map={};having.forEach(e=>{map[e.T]=rawOf(e).toLowerCase();});
-        chosen=idMapFor(map);
-      }
-    }else if(kind==='type'){
+    let piece;
+    if(kind==='type'){
       const map={};
       entries.forEach(e=>{map[e.T]=having.includes(e)?resolveTok(rawOf(e),e.P):'';});
+      const others=entries.filter(e=>!having.includes(e));
       let sh=null;
       for(const s of TYPE_SHORTHANDS){
         if(having.every(e=>resolveTok(s,e.P)===map[e.T])&&others.every(e=>resolveTok(s,e.P)==='')){sh='{'+s+'}';break;}
       }
-      chosen=sh||typeMapFor(map);
+      piece=sh||typeMapFor(map);
     }else{
-      const cands=CANDIDATES[kind]||[rawOf(ref)];
-      for(const c of cands){
-        const okH=having.every(e=>resolveTok(c,e.P)===resolveTok(rawOf(e),e.P));
-        const okO=others.every(e=>resolveTok(c,e.P)==='');
-        if(okH&&okO){chosen='{'+c+'}';break;}
-      }
+      piece=valuePiece(kind,having,entries,rawOf,ref);
     }
-    if(!chosen){
-      return{ok:false,reason:`the ${kind} value in this part is wanted by ${having.map(e=>e.T.toUpperCase()).join('/')} but cannot be hidden for ${others.map(e=>e.T.toUpperCase()).join('/')||'—'}`};
+    if(!piece){
+      const others=entries.filter(e=>!having.includes(e));
+      return{ok:false,reason:`no parameter reproduces the ${kind} value wanted by ${having.map(e=>e.T.toUpperCase()).join('/')}${others.length?` while staying empty for ${others.map(e=>e.T.toUpperCase()).join('/')}`:''}`};
     }
-    expr+=chosen;
+    expr+=piece;
   }
   return{ok:true,expr};
 }
@@ -698,7 +717,7 @@ function mkTable(entries,splits,nCol,maps,origin){
   const cols=[];
   for(let k=0;k<nCol;k++){
     const cores={};
-    entries.forEach((e,i)=>{const j=maps[i]?maps[i][k]:-1;cores[e.T]=j>=0?splits[i].cores[j]:null;});
+    entries.forEach((e,i)=>{const j=maps[i]&&maps[i][k]!==undefined?maps[i][k]:-1;cores[e.T]=j>=0?splits[i].cores[j]:null;});
     cols.push({cores});
   }
   const tails={};entries.forEach((e,i)=>{tails[e.T]=splits[i].tail||'';});
@@ -714,18 +733,16 @@ function buildShared(entries){
   let ri=0;splits.forEach((s,i)=>{if(s.cores.length>splits[ri].cores.length)ri=i;});
   const refCats=cats[ri];
   const maps=entries.map((e,i)=>i===ri?refCats.map((_,k)=>k):null);
+  let insertionNote='';
   for(let i=0;i<entries.length;i++){
     if(i===ri)continue;
     const al=alignSeq(refCats,cats[i],segMatch);
-    if(al.insertions>0){
-      const m2=entries.map((e,x)=>x===ri?refCats.map((_,k)=>k):(cats[x].map((_,k)=>k)));
-      return{ok:false,reason:`${entries[i].T.toUpperCase()} has a path part that does not line up with the others`,
-        failCol:-1,segTable:mkTable(entries,splits,Math.max(...cats.map(c=>c.length)),m2,origin)};
-    }
     maps[i]=al.map;
+    if(al.insertions>0)insertionNote=`${entries[i].T.toUpperCase()} has a path part that does not line up with the others`;
   }
   const nCol=refCats.length;
   const table=mkTable(entries,splits,nCol,maps,origin);
+  if(insertionNote)return{ok:false,reason:insertionNote,failCol:-1,segTable:table,origin};
   let out=origin,failCol=-1,failReason='';
   for(let k=0;k<nCol;k++){
     const cores={};
@@ -1087,11 +1104,11 @@ function segTableHtml(res,scope,gi){
   const tailBad=res.failCol===t.cols.length;
   return`
   <div class="segwrap">
-    <div class="segtitle">PART WORKBENCH — each row is one piece between slashes; edit any cell to fix that part, empty means absent (its slash vanishes too)</div>
+    <div class="segtitle">PART WORKBENCH — one row per piece between slashes; edit any cell to fix that part, empty means absent (its slash vanishes too)</div>
     <table class="seg"><thead>${head}</thead><tbody>${rows}
       <tr class="${tailBad?'bad':''}"><td>query / hash${tailBad?' ⚠':''}</td>${tailCells}</tr>
     </tbody></table>
-    <div class="seghint">Editing a cell rebuilds that type's real URL, re-infers its template and re-solves. Extra slashes are handled by putting "/" inside {!TYPE} for the types that need them and "" for the ones that don't.</div>
+    <div class="seghint">Editing a cell rebuilds that type's real URL, re-infers its template and re-solves. Dashed cells are parts that type does not have.</div>
   </div>`;
 }
 function solverPanelHtml(res,scope,gi){
@@ -1101,26 +1118,25 @@ function solverPanelHtml(res,scope,gi){
   const checks=(res.checks||[]).map(c=>`<span class="${c.ok?'sc-ok':'sc-bad'}">${c.T.toUpperCase()} ${c.ok?'✓ EXACT':'✗ MISMATCH'}</span>`).join('');
   const diffs=(res.checks||[]).filter(c=>!c.ok).map(c=>
     `<div class="solver-diff">${c.T.toUpperCase()} wants: ${esc(c.want)}<br>${c.T.toUpperCase()} gets&nbsp;: ${esc(c.got)}</div>`).join('');
-  const urlShow=typeof res.url==='string'?res.url:
-    Object.entries(res.url).map(([k,v])=>`${k}: ${v}`).join('\n');
+  const urlShow=typeof res.url==='string'?res.url:Object.entries(res.url).map(([k,v])=>`${k}: ${v}`).join('\n');
   const shareNote=res.kind==='hybrid'
-    ? `<div class="solver-note"><i>${res.shared.map(s=>s.toUpperCase()).join(' + ')}</i> share the <b>default</b> template; <i>${res.overrides.map(s=>s.toUpperCase()).join(', ')}</i> kept as override${res.overrides.length>1?'s':''}. Reason full sharing failed: ${esc(res.reason||'')}.</div>`
-    : res.kind==='per-type'
-      ? `<div class="solver-note">No shared template could reproduce every URL. Reason: ${esc(res.reason||'')}. Each type below is verified on its own, so nothing is lost.</div>`
-      : '';
+    ?`<div class="solver-note"><i>${res.shared.map(s=>s.toUpperCase()).join(' + ')}</i> share the <b>default</b> template; <i>${res.overrides.map(s=>s.toUpperCase()).join(', ')}</i> kept as override${res.overrides.length>1?'s':''}. Why full sharing failed: ${esc(res.reason||'')}.</div>`
+    :res.kind==='per-type'
+      ?`<div class="solver-note">No shared template could reproduce every URL. Why: ${esc(res.reason||'')}. Each type below is verified on its own, so nothing is lost.</div>`
+      :'';
   const stray=res.stray&&res.stray.length
-    ? `<div class="solver-note"><b>Stray parts handled:</b> ${res.stray.map(s=>s.toUpperCase()).join(', ')} omit parts the others carry (typically season / episode on movies, or an extra path segment). Those resolve empty there — expected, and still an exact round-trip.</div>`
-    : '';
+    ?`<div class="solver-note"><b>Stray parts handled:</b> ${res.stray.map(s=>s.toUpperCase()).join(', ')} omit parts the others carry. Those resolve empty there via <code>{!TYPE … ''}</code> and scoped <code>{!ID …}</code> — expected, and still an exact round-trip.</div>`
+    :'';
   const actions=scope==='ed'
-    ? `<div class="solver-actions">
-         <button data-act="apply-solved" class="violet">✓ APPLY ${res.kind==='shared'?'SHARED TEMPLATE':res.kind==='hybrid'?'SHARED + OVERRIDE':'PER-TYPE LAYOUTS'}</button>
-         <button data-act="resolve">↻ RE-SOLVE</button>
-         <button data-act="dismiss-solver">CLOSE</button>
-       </div>`
-    : `<div class="choice">
-         <label><input type="radio" name="uni-${gi}" class="in-use-solved" data-gi="${gi}" ${res.useSolved?'checked':''}> USE SOLVED (${kindLabel})</label>
-         <label><input type="radio" name="uni-${gi}" class="in-use-raw" data-gi="${gi}" ${res.useSolved?'':'checked'}> USE RAW PER-TYPE</label>
-       </div>`;
+    ?`<div class="solver-actions">
+        <button data-act="apply-solved" class="violet">✓ APPLY ${kindLabel}</button>
+        <button data-act="resolve">↻ RE-SOLVE</button>
+        <button data-act="dismiss-solver">CLOSE</button>
+      </div>`
+    :`<div class="choice">
+        <label><input type="radio" name="uni-${gi}" class="in-use-solved" data-gi="${gi}" ${res.useSolved?'checked':''}> USE SOLVED (${kindLabel})</label>
+        <label><input type="radio" name="uni-${gi}" class="in-use-raw" data-gi="${gi}" ${res.useSolved?'':'checked'}> USE RAW PER-TYPE</label>
+      </div>`;
   return`
   <div class="solver">
     <div class="solver-head">
@@ -1132,6 +1148,10 @@ function solverPanelHtml(res,scope,gi){
     <div class="solver-checks">${checks}</div>
     ${diffs}${shareNote}${stray}
     ${segTableHtml(res,scope,gi)}
+    <div class="legend">
+      <b>How one template serves every type:</b> <code>{!TYPE TV='-e' ANIME='e' MOVIE=''}</code> emits literal text (slashes included) only where wanted ·
+      <code>{!ID TV='NEXT_S'}</code> emits a value only for the listed types — omitted types resolve empty, so a season can exist for TV and vanish for anime and movies.
+    </div>
     ${actions}
   </div>`;
 }
@@ -1212,7 +1232,7 @@ function editorHtml(){
           <input type="text" class="ed-real-url" data-tk="single" value="${esc(ed.orig.single||'')}" placeholder="Paste a real URL to verify this shared template">
           <button data-act="infer-type" data-tk="single">⚡ INFER</button>
         </div>
-        <textarea id="ed-url" placeholder="https://site.cc/watch/{!TYPE TV='tmdb-tv' ANIME='anilist' MOVIE='tmdb-movie'}/{!ID TV='tmdb' ANIME='anilist' MOVIE='tmdb'}">{esc(ed.single)}</textarea>
+        <textarea id="ed-url" placeholder="https://site.cc/watch/{!TYPE TV='tmdb-tv' ANIME='anilist' MOVIE='tmdb-movie'}/{!ID TV='tmdb' ANIME='anilist' MOVIE='tmdb'}">${esc(ed.single)}</textarea>
       </div>`:`
       ${rows||'<div class="ed-cov">Tick the types this site supports above — a URL field appears for each one.</div>'}
       <div class="ed-type">
@@ -1318,7 +1338,7 @@ function updatePreview(){
     if(sig){
       if(!t){lines.push(`<b>${lbl}:</b> (no layout — card hidden for this type)`);return;}
       let u=resolveUrl(t,sig);
-      if(u.length>160)u=u.slice(0,160)+'…';
+      if(u.length>170)u=u.slice(0,170)+'…';
       lines.push(`<b>${lbl}:</b> ${esc(u)}`);
     }else lines.push(`<b>${lbl}:</b> (load signal to preview)`);
   });
@@ -1409,7 +1429,7 @@ function doSolveEditor(){
   document.querySelector('.solver')?.scrollIntoView({block:'center',behavior:'smooth'});
   const r=ed.solver;
   toast(r.kind==='shared'?`🧩 one shared template satisfies all ${entries.length} URLs`
-    :r.kind==='hybrid'?`🧩 ${r.shared.join('+').toUpperCase()} share one template · ${r.overrides.join(', ').toUpperCase()} kept as override`
+    :r.kind==='hybrid'?`🧩 ${r.shared.join('+').toUpperCase()} share one template · ${r.overrides.join(', ').toUpperCase()} override`
     :`🧩 ${r.reason}`);
 }
 function applySolved(){
@@ -1436,7 +1456,7 @@ function editSegCell(scope,gi,T,col,val){
   let tail=t.tails[T]||'';
   if(col==='tail')tail=val;else cores[parseInt(col,10)]=val;
   let url=t.origin;
-  cores.forEach((c,i)=>{if(!c)return;url+=(i>0?'/':'/')+c;});
+  cores.forEach(c=>{if(c)url+='/'+c;});
   url+=tail;
   const P=expanded[T];
   const tpl=P?(inferTemplate(url,P,T)||url):url;
@@ -1710,8 +1730,7 @@ list.addEventListener('click',ev=>{
   if(act==='cancel'){state.editing=null;ed=null;render();return;}
   if(act==='infer-quick'){doInferQuick();return;}
   if(act==='infer-type'){doInferType(btn.dataset.tk);return;}
-  if(act==='solve'){doSolveEditor();return;}
-  if(act==='resolve'){doSolveEditor();return;}
+  if(act==='solve'||act==='resolve'){doSolveEditor();return;}
   if(act==='apply-solved'){applySolved();return;}
   if(act==='dismiss-solver'){ed.solver=null;render();return;}
   if(act==='mode-single'||act==='mode-multi'){
