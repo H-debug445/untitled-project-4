@@ -584,9 +584,25 @@ const SITES = [
   },*/
 
   {
+    name: "CineLite",
+    tags: ["anime", "movies", "series"],
+    url: {
+      tv: "https://cinelite.st/watch/{TMDB}/{NEXT_S}/{NEXT_E}",
+      anime: "https://cinelite.st/watch/anime/{ANILIST}/{NEXT_E}",
+      movie: "https://cinelite.st/watch/{TMDB}/{NEXT_S}/{NEXT_E}"
+    }
+  },
+
+  {
     name: "hexa",
     tags: ["movies", "series", "anime"],
     url: "https://hexa.su/watch/{TYPE_TV}/{TMDB}/{NEXT_S}/{NEXT_E}"
+  },
+
+  {
+    name: "Vumeto",
+    tags: ["anime", "movies", "series"],
+    url: "https://vumeto.live/#/watch/{!TYPE TV='series' ANIME='anime' MOVIE='movies'}/{TMDB}?type={TYPE_TV}&season={NEXT_S}&episode={NEXT_E}"
   },
 
   {
@@ -615,6 +631,18 @@ const SITES = [
     name: "7Movies",
     tags: ["anime", "movies", "series"],
     url: "https://7movies.mn/{TYPE_TV}/{TMDB}/watch?season={NEXT_S}&episode={NEXT_E}"
+  },
+
+  {
+    name: "SweetFox",
+    tags: ["anime", "movies", "series"],
+    url: "https://sweetfox.st/#watch/{TYPE_TV}/{TMDB}?s={NEXT_S}&e={NEXT_E}"
+  },
+
+  {
+    name: "Sleepy",
+    tags: ["anime", "movies", "series"],
+    url: "https://sleepy.lat/{!TYPE TV='s' ANIME='a' MOVIE='m'}/{TITLE_SLUG}-{!ID TV='tmdb' ANIME='anilist' MOVIE='tmdb'}/w/"
   },
 
   {
