@@ -50,6 +50,24 @@
     #banner.show{display:flex;}
     #banner button{border-color:var(--yellow);color:var(--yellow);}
 
+    #intake{display:none;}
+    #intake.show{display:block;}
+    .in-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;}
+    .in-cols label{font-size:.62em;letter-spacing:.2em;color:var(--g3);display:block;margin-bottom:4px;}
+    .in-cols textarea{min-height:110px;resize:vertical;}
+    .in-group{border:1px solid #003333;padding:10px;margin-top:10px;background:rgba(0,14,14,.6);}
+    .in-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;}
+    .in-head input[type=text]{max-width:220px;}
+    .in-domain{font-size:.62em;color:var(--g3);letter-spacing:.05em;}
+    .in-dup{font-size:.6em;color:var(--yellow);border:1px solid var(--yellow);padding:1px 5px;}
+    .in-row{margin-top:6px;}
+    .in-row label{font-size:.6em;letter-spacing:.2em;color:var(--g4);display:block;margin-bottom:3px;}
+    .in-status{font-size:.62em;letter-spacing:.1em;margin-left:8px;}
+    .in-status.ok{color:var(--g5);}
+    .in-status.warn{color:var(--yellow);}
+    .in-orig{font-size:.56em;color:var(--g2);word-break:break-all;margin-top:2px;}
+    .in-group textarea{min-height:40px;resize:vertical;}
+
     .row{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #002200;
       margin-bottom:4px;background:rgba(0,14,0,.75);flex-wrap:wrap;}
     .row:hover{border-color:var(--g3);}
@@ -103,6 +121,8 @@
     .ed-tags label{display:flex;gap:5px;align-items:center;cursor:pointer;}
     .ed-rank{display:flex;gap:16px;align-items:center;font-size:.7em;letter-spacing:.1em;flex-wrap:wrap;}
     .ed-rank label{display:flex;gap:6px;align-items:center;cursor:pointer;}
+    .ed-infer{display:flex;gap:6px;}
+    .ed-infer input{flex:1;}
     .ed-mode{display:flex;gap:6px;}
     .ed-mode button.on{border-color:var(--cyan);color:var(--cyan);background:rgba(0,255,255,.08);}
     .ed-lbl{font-size:.6em;letter-spacing:.2em;color:var(--g3);}
@@ -133,7 +153,7 @@
 <div id="wrap">
 
   <h1>◈ MATRIX MAINTENANCE CONSOLE ◈
-    <small>TEST · MARK · RANK · EXPORT — sites.js IS REBUILT FOR YOU</small>
+    <small>TEST · MARK · RANK · INFER · EXPORT — sites.js IS REBUILT FOR YOU</small>
   </h1>
 
   <div id="banner">
@@ -163,9 +183,33 @@
     <div style="margin-top:10px;"><button id="sig-save" class="primary">LOAD SIGNALS</button></div>
   </div>
 
+  <div class="panel" id="intake">
+    <div class="panel-label">// BULK INTAKE — paste REAL URLs from each site while viewing your test media (one per line, optional "Name | URL")</div>
+    <div class="in-cols">
+      <div>
+        <label>MOVIE URLs</label>
+        <textarea id="in-movie" placeholder="https://newsite.cc/watch/inception-27205?type=movie&#10;https://other.to/movie/inception-27205"></textarea>
+      </div>
+      <div>
+        <label>SERIES URLs</label>
+        <textarea id="in-tv" placeholder="https://newsite.cc/watch/breaking-bad-1396?type=tv&season=1&episode=1&#10;SiteName | https://other.to/tv/1396/1/1"></textarea>
+      </div>
+      <div>
+        <label>ANIME URLs</label>
+        <textarea id="in-anime" placeholder="https://newsite.cc/anime/watch/attack-on-titan-16498?ep=1"></textarea>
+      </div>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button id="in-run" class="primary">⚡ INFER TEMPLATES</button>
+      <button id="in-add" class="primary" style="display:none;">＋ ADD SELECTED TO DRAFT</button>
+    </div>
+    <div id="intake-review"></div>
+  </div>
+
   <div id="toolbar">
     <input type="text" id="search" placeholder="Search name or domain...">
     <button id="btn-next">NEXT UNCHECKED ▶</button>
+    <button id="btn-intake" class="primary">📥 BULK INTAKE</button>
     <button id="btn-rank" class="primary">⚡ AUTO-RANK</button>
     <button id="btn-add" class="primary">+ ADD SITE</button>
     <button id="btn-export" class="primary">⬇ EXPORT sites.js</button>
@@ -287,6 +331,12 @@ function urlText(u){
   return '';
 }
 
+function allTemplatesOf(u){
+  if(typeof u==='string')return u?[u]:[];
+  if(isMulti(u))return Object.values(u).filter(v=>typeof v==='string'&&v);
+  return [];
+}
+
 function primaryDomain(u){
   if(typeof u==='string')return getDomain(u);
   if(isMulti(u)){
@@ -303,6 +353,103 @@ function getDomain(u){
 
 function esc(s){
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ═══════════ URL → TEMPLATE INFERENCE (inverse of resolveUrl) ═══════════ */
+
+function typeToken(v,T){
+  v=v.toLowerCase();
+  if(v===T)return'{TYPE}';
+  if(v==='tv'&&(T==='tv'||T==='anime'))return'{TYPE_TV}';
+  if(v==='show')return'{TYPE_SHOW}';
+  if(v==='shows')return'{TYPE_SHOWS}';
+  if(v==='series'&&(T==='tv'||T==='anime'))return'{TYPE_SERIES}';
+  if(v==='movies'&&T==='movie')return'{TYPE_SERIES_MOVIES}';
+  return `{!TYPE ${T.toUpperCase()}='${v}'}`;
+}
+function sTokOf(v,P){return v===String(P.NEXT_S)?'{NEXT_S}':'{NEXT_SS}';}
+function eTokOf(v,P){return v===String(P.NEXT_E)?'{NEXT_E}':'{NEXT_EE}';}
+
+function bareSE(pathStr,T,P){
+  const S=String(P.NEXT_S||''),E=String(P.NEXT_E||''),SS=P.NEXT_SS||'',EE=P.NEXT_EE||'';
+  if(!S&&!E)return pathStr;
+  const runs=[];const re=/\d+/g;let m;
+  while((m=re.exec(pathStr))!==null){
+    const b=pathStr[m.index-1]||'',a=pathStr[m.index+m[0].length]||'';
+    if(!/[a-z]/i.test(b)&&!/[a-z]/i.test(a))runs.push({v:m[0],i:m.index});
+  }
+  const assign=[];
+  if(T==='tv'&&runs.length>=2&&(runs[0].v===S||runs[0].v===SS)&&(runs[1].v===E||runs[1].v===EE)){
+    assign.push([runs[0],sTokOf(runs[0].v,P)],[runs[1],eTokOf(runs[1].v,P)]);
+  }
+  for(const r of runs){
+    if(assign.some(x=>x[0]===r))continue;
+    if(r.v===E||r.v===EE)assign.push([r,eTokOf(r.v,P)]);
+    else if(T==='tv'&&runs.length===1&&(r.v===S||r.v===SS))assign.push([r,sTokOf(r.v,P)]);
+  }
+  assign.sort((a,b)=>b[0].i-a[0].i);
+  let out=pathStr;
+  for(const [r,tok] of assign)out=out.slice(0,r.i)+tok+out.slice(r.i+r.v.length);
+  return out;
+}
+
+function inferTemplate(rawUrl,P,T){
+  if(!rawUrl||!P)return null;
+  const url=rawUrl.trim();
+  const m=url.match(/^(https?:\/\/[^\/?#]+)([\s\S]*)$/i);
+  if(!m)return null;
+  const origin=m[1];let rest=m[2]||'';
+  const pairs=[];
+  const add=(v,tok)=>{if(v!==undefined&&v!==null&&String(v)!=='')pairs.push([String(v),tok]);};
+  add(P.IMDB,'{IMDB}');add(P.TMDB,'{TMDB}');
+  if(T==='anime'){add(P.ANILIST,'{ANILIST}');add(P.IMDB_MAL,'{IMDB_MAL}');}
+  else{add(P.IMDB_MAL,'{IMDB_MAL}');add(P.ANILIST,'{ANILIST}');}
+  add(P.TVDB,'{TVDB}');add(P.KITSU,'{KITSU}');add(P.TVDB_EP_ID,'{TVDB_EP_ID}');add(P.SIMKL_ID,'{SIMKL_ID}');
+  add(P.TITLE_ROMANJI_SLUG,'{TITLE_ROMANJI_SLUG}');add(P.TITLE_SLUG,'{TITLE_SLUG}');
+  add(P.TITLE_UNDERSCORE,'{TITLE_UNDERSCORE}');add(P.TITLE_ROMANJI_PLUS,'{TITLE_ROMANJI_PLUS}');
+  add(P.TITLE_PLUS,'{TITLE_PLUS}');
+  if(P.TITLE)add(encodeURIComponent(P.TITLE),'{TITLE}');
+  if(P.TITLE_ROMANJI)add(encodeURIComponent(P.TITLE_ROMANJI),'{TITLE_ROMANJI}');
+  add(P.TITLE,'{TITLE}');add(P.YEAR,'{YEAR}');
+  pairs.sort((a,b)=>b[0].length-a[0].length);
+  for(const [val,tok] of pairs){
+    const ev=val.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    const re=/^\d+$/.test(val)?new RegExp('(?<![0-9A-Za-z])'+ev+'(?![0-9A-Za-z])','g'):new RegExp(ev,'g');
+    rest=rest.replace(re,tok);
+  }
+  const S=String(P.NEXT_S||''),E=String(P.NEXT_E||''),SS=P.NEXT_SS||'',EE=P.NEXT_EE||'';
+  if(S||SS)rest=rest.replace(/(^|[^a-z])(season|se|s)([-_=\/]?)(\d+)/gi,(mm,pre,kw,sep,num)=>(num===S||num===SS)?pre+kw+sep+sTokOf(num,P):mm);
+  if(E||EE)rest=rest.replace(/(^|[^a-z])(episode|ep_num|eps|ep|e|n|num)([-_=\/]?)(\d+)/gi,(mm,pre,kw,sep,num)=>(num===E||num===EE)?pre+kw+sep+eTokOf(num,P):mm);
+  if((S||SS)&&(E||EE))rest=rest.replace(/(\d+)x(\d+)/gi,(mm,a,b)=>((a===S||a===SS)&&(b===E||b===EE))?sTokOf(a,P)+'x'+eTokOf(b,P):mm);
+  rest=rest.replace(/([?&](?:type|t|aboutType|media|mediaType)=)([a-z-]+)/gi,(mm,pre,val)=>pre+typeToken(val,T));
+  rest=rest.replace(/(\/)(tv|anime|movie|show|shows|series|movies|film|serial)(?=\/|[?#]|$)/gi,(mm,sl,val)=>sl+typeToken(val,T));
+  const qi=rest.indexOf('?');
+  const pathPart=qi>=0?rest.slice(0,qi):rest;
+  const queryPart=qi>=0?rest.slice(qi):'';
+  rest=bareSE(pathPart,T,P)+queryPart;
+  return origin+rest;
+}
+
+function inferBest(url){
+  const cands=[['movie',expanded.movie],['tv',expanded.tv],['anime',expanded.anime]].filter(x=>x[1]);
+  let best=null;
+  for(const [T,P] of cands){
+    const tpl=inferTemplate(url,P,T);
+    if(!tpl)continue;
+    const exact=resolveUrl(tpl,P)===url.trim();
+    const score=(exact?100:0)+(tpl.match(/\{/g)||[]).length;
+    if(!best||score>best.score)best={T,tpl,exact,score};
+  }
+  return best;
+}
+
+function inferStatus(tpl,orig,P){
+  if(!P)return{cls:'warn',txt:'⚠ no signal loaded'};
+  const r=resolveUrl(tpl,P);
+  const tokens=(tpl.match(/\{/g)||[]).length;
+  if(r===orig&&tokens>0)return{cls:'ok',txt:'✓ EXACT'};
+  if(r===orig)return{cls:'warn',txt:'⚠ NO TOKENS — wrong test media?'};
+  return{cls:'warn',txt:'⚠ CHECK — resolves differently'};
 }
 
 /* ═══════════ TIER CLASSIFIER ═══════════ */
@@ -392,6 +539,7 @@ let expanded={movie:null,tv:null,anime:null};
 let originalHeader=null;
 let dragUid=null;
 let expandedRows=new Set();
+let intake=[];
 
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify({entries:state.entries,signals:state.signals,header:originalHeader}));}catch(e){}
@@ -419,7 +567,6 @@ function loadSession(){
 /* ═══════════ sites.js PARSER (active + commented entries, file order) ═══════════ */
 
 function parseSitesBody(body){
-  /* strip banner comments (keep commented entry blocks) and full-line // comments */
   body=body.replace(/\/\*[\s\S]*?\*\//g,m=>/^\s*\{/.test(m.slice(2,-2))?m:' ');
   body=body.replace(/^[ \t]*\/\/[^\n]*/gm,'');
   const out=[];
@@ -447,7 +594,7 @@ function parseSitesBody(body){
   return out;
 }
 
-function entryFromSite(s,uid,commented){
+function entryFromSite(s,commented){
   return {
     uid:'e'+(uidSeq++),name:s.name,tags:s.tags,url:s.url,
     backups:Array.isArray(s.backups)?s.backups:[],
@@ -467,17 +614,16 @@ async function loadFromFile(){
     if(idx>=0){
       originalHeader=raw.slice(0,idx+marker.length);
       const parsed=parseSitesBody(raw.slice(idx+marker.length));
-      entries=parsed.map(p=>entryFromSite(p.obj,0,p.commented));
-      /* sanity check against the script-loaded array */
+      entries=parsed.map(p=>entryFromSite(p.obj,p.commented));
       const activeCount=entries.filter(e=>!e.fromComment).length;
       if(typeof SITES!=='undefined'&&activeCount!==SITES.length){
         const commented=entries.filter(e=>e.fromComment);
-        entries=SITES.map(s=>entryFromSite(s,0,false)).concat(commented);
+        entries=SITES.map(s=>entryFromSite(s,false)).concat(commented);
       }
     }
   }catch(e){}
   if(!entries.length&&typeof SITES!=='undefined'){
-    entries=SITES.map(s=>entryFromSite(s,0,false));
+    entries=SITES.map(s=>entryFromSite(s,false));
     toast('⚠ Loaded active sites only — open via your host (http) to include commented entries');
   }
   if(!entries.length){
@@ -549,7 +695,7 @@ function editorHtml(entry){
     .join('');
   return `
   <div class="editor" id="editor">
-    <div class="panel-label">// ${entry?'EDIT SITE':'ADD NEW SITE'} — drag the row afterwards to fine-tune its rank</div>
+    <div class="panel-label">// ${entry?'EDIT SITE':'ADD NEW SITE'} — paste a real URL below to auto-build the template, or type it manually</div>
     <div class="ed-grid">
       <input type="text" id="ed-name" placeholder="Display name" value="${esc(e.name)}">
       <div class="ed-tags">
@@ -560,6 +706,10 @@ function editorHtml(entry){
       <div class="ed-rank">
         <label><input type="checkbox" id="ed-malsync" ${e.malsync?'checked':''}> ◈ MALSync compatible (T0)</label>
         <label>RANK OVERRIDE <select id="ed-tier">${tierOpts}</select></label>
+      </div>
+      <div class="ed-infer">
+        <input type="text" id="ed-infer-url" placeholder="Paste the REAL URL from the site (while viewing your test media) → tokens inferred automatically">
+        <button data-act="infer">⚡ INFER</button>
       </div>
       <div class="ed-mode">
         <button data-act="mode-single" class="${mode==='single'?'on':''}">SINGLE LAYOUT</button>
@@ -648,13 +798,11 @@ function backupRowsHtml(e){
 }
 
 function render(){
-  /* signal summaries */
   ['movie','tv','anime'].forEach(k=>{
     const el=document.getElementById('sum-'+k);
     el.textContent=expanded[k]?`▸ ${expanded[k].TYPE||'?'} · ${expanded[k].TITLE||'(no title)'}`:'— no signal —';
   });
 
-  /* stats */
   const total=state.entries.length;
   const dead=state.entries.filter(e=>e.status==='dead').length;
   const unchecked=state.entries.filter(e=>!e.status).length;
@@ -662,7 +810,6 @@ function render(){
   document.getElementById('stats').textContent=
     `CHECKED ${total-unchecked}/${total} · ACTIVE ${total-dead} · DEAD ${dead} · NEW ${nw}`;
 
-  /* list */
   const list=document.getElementById('list');
   let html='';
   if(state.editing==='NEW')html+=editorHtml(null);
@@ -774,12 +921,107 @@ function autoRank(){
   const out=[];
   for(const sec of order){
     const group=state.entries.filter(e=>sectionOf(e)===sec);
-    group.sort((a,b)=>effTier(a)-effTier(b)); /* stable — keeps your order within each tier */
+    group.sort((a,b)=>effTier(a)-effTier(b));
     out.push(...group);
   }
   state.entries=out;
   save();render();
   toast('⚡ auto-ranked by tier — drag to fine-tune, then EXPORT');
+}
+
+/* ═══════════ BULK INTAKE ═══════════ */
+
+function prettyName(d){
+  return d.replace(/^www\./,'').split('.').slice(0,-1).join(' ').replace(/[-_]/g,' ').replace(/\b\w/g,c=>c.toUpperCase())||d;
+}
+
+function domainKnown(d){
+  return state.entries.some(e=>{
+    const ds=[...allTemplatesOf(e.url),...(e.backups||[]).flatMap(allTemplatesOf)].map(getDomain);
+    return ds.includes(d);
+  });
+}
+
+function runIntake(){
+  const cols=[['movie','in-movie'],['tv','in-tv'],['anime','in-anime']];
+  const groups={};
+  for(const [T,id] of cols){
+    const P=expanded[T];
+    document.getElementById(id).value.split('\n').map(s=>s.trim()).filter(Boolean).forEach(line=>{
+      let name='',url=line;
+      const pi=line.indexOf('|');
+      if(pi>0){name=line.slice(0,pi).trim();url=line.slice(pi+1).trim();}
+      if(!/^https?:\/\//i.test(url))return;
+      const d=getDomain(url);
+      if(!groups[d])groups[d]={domain:d,name:prettyName(d),types:{},dup:domainKnown(d)};
+      if(name)groups[d].name=name;
+      const tpl=P?inferTemplate(url,P,T):null;
+      groups[d].types[T]={orig:url,tpl:tpl||url};
+    });
+  }
+  intake=Object.values(groups);
+  renderIntake();
+  toast(intake.length?`⚡ ${intake.length} site(s) inferred — review below`:'nothing to infer — paste URLs first');
+}
+
+function renderIntake(){
+  const box=document.getElementById('intake-review');
+  document.getElementById('in-add').style.display=intake.length?'':'none';
+  if(!intake.length){box.innerHTML='';return;}
+  box.innerHTML=intake.map((g,gi)=>{
+    const rows=Object.entries(g.types).map(([T,d])=>{
+      const st=inferStatus(d.tpl,d.orig,expanded[T]);
+      return `
+      <div class="in-row">
+        <label>${T.toUpperCase()} TEMPLATE <span class="in-status ${st.cls}" id="in-st-${gi}-${T}">${st.txt}</span></label>
+        <textarea data-gi="${gi}" data-tk="${T}">${esc(d.tpl)}</textarea>
+        <div class="in-orig">${esc(d.orig)}</div>
+      </div>`;
+    }).join('');
+    return `
+    <div class="in-group">
+      <div class="in-head">
+        <input type="checkbox" data-gi="${gi}" class="in-pick" ${g.dup?'':'checked'}>
+        <input type="text" data-gi="${gi}" class="in-name" value="${esc(g.name)}">
+        <span class="in-domain">${esc(g.domain)}</span>
+        ${g.dup?'<span class="in-dup">ALREADY IN MATRIX</span>':''}
+      </div>
+      ${rows}
+    </div>`;
+  }).join('');
+}
+
+function addIntake(){
+  let added=0;
+  document.querySelectorAll('#intake-review .in-group').forEach((grp,gi)=>{
+    const pick=grp.querySelector('.in-pick');
+    if(!pick||!pick.checked)return;
+    const g=intake[gi];if(!g)return;
+    const name=grp.querySelector('.in-name').value.trim()||g.name;
+    const tpls={};
+    grp.querySelectorAll('textarea[data-tk]').forEach(ta=>{
+      const v=ta.value.trim();
+      if(v)tpls[ta.dataset.tk]=v;
+    });
+    const keys=Object.keys(tpls);
+    if(!keys.length)return;
+    const url=keys.length===1?tpls[keys[0]]:tpls;
+    const tags=[];
+    if(keys.includes('movie'))tags.push('movies');
+    if(keys.includes('tv'))tags.push('series');
+    if(keys.includes('anime'))tags.push('anime');
+    state.entries.push({
+      uid:'e'+(uidSeq++),name,tags,url,backups:[],malsync:false,tier:null,
+      status:null,fromComment:false,isNew:true,edited:false,opened:false
+    });
+    added++;
+  });
+  if(!added){toast('nothing selected');return;}
+  intake=[];
+  renderIntake();
+  ['in-movie','in-tv','in-anime'].forEach(id=>document.getElementById(id).value='');
+  save();render();
+  toast(`＋ ${added} site(s) added to draft — AUTO-RANK then EXPORT`);
 }
 
 /* ═══════════ EXPORT ═══════════ */
@@ -862,10 +1104,24 @@ list.addEventListener('click',ev=>{
 
   if(act==='save'){saveEditor();return;}
   if(act==='cancel'){state.editing=null;render();return;}
+  if(act==='infer'){
+    const url=document.getElementById('ed-infer-url').value.trim();
+    if(!url){toast('paste a real URL first');return;}
+    const best=inferBest(url);
+    if(!best){toast('⚠ load test signals first');return;}
+    if(state.editorMode==='multi'){
+      const el=document.getElementById('ed-url-'+best.T);
+      if(el)el.value=best.tpl;
+    }else{
+      document.getElementById('ed-url').value=best.tpl;
+    }
+    updatePreview();
+    toast(best.exact?`⚡ template inferred (${best.T}) — round-trip EXACT`:`⚠ inferred (${best.T}) — verify the preview`);
+    return;
+  }
   if(act==='mode-single'||act==='mode-multi'){
     const newMode=act==='mode-single'?'single':'multi';
     if(state.editorMode===newMode)return;
-    /* seed the target fields so nothing typed gets lost */
     if(newMode==='multi'){
       const single=document.getElementById('ed-url')?.value.trim();
       ['tv','anime','movie'].forEach(k=>{
@@ -989,6 +1245,22 @@ list.addEventListener('drop',ev=>{
 list.addEventListener('dragend',()=>{
   dragUid=null;
   list.querySelectorAll('.drop-target').forEach(r=>r.classList.remove('drop-target'));
+});
+
+/* intake events */
+document.getElementById('btn-intake').addEventListener('click',()=>{
+  document.getElementById('intake').classList.toggle('show');
+});
+document.getElementById('in-run').addEventListener('click',runIntake);
+document.getElementById('in-add').addEventListener('click',addIntake);
+document.getElementById('intake-review').addEventListener('input',ev=>{
+  const ta=ev.target.closest('textarea[data-tk]');
+  if(!ta)return;
+  const gi=parseInt(ta.dataset.gi,10),T=ta.dataset.tk;
+  const g=intake[gi];if(!g||!g.types[T])return;
+  const st=inferStatus(ta.value.trim(),g.types[T].orig,expanded[T]);
+  const el=document.getElementById(`in-st-${gi}-${T}`);
+  if(el){el.textContent=st.txt;el.className='in-status '+st.cls;}
 });
 
 /* toolbar */
