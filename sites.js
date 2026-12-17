@@ -218,7 +218,7 @@ const SITES = [
   {
     name: "0Neko",
     tags: ["anime"],
-    url: "https://0neko.cc/#/watch/{ANILIST}/{NEXT_E}"
+    url: "https://0neko.cc/watch/{ANILIST}/{NEXT_E}"
   },
 
   {
